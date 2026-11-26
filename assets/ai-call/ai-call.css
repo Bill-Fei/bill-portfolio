@@ -227,7 +227,7 @@ body[data-route="case-ai-call"] .case-view.case-ai-call.is-active .case-topbar +
 /* the wallpaper sits behind a dark veil and is toned down, so it sets the mood without
    pulling the eye away from the keyboard and the window */
 .wk-demo::before, .wk-demo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.wk-demo::before { background: url("card-bg-5.webp") 50% 50% / cover no-repeat; }
+.wk-demo::before { background: url("card-bg-4.webp") 50% 50% / cover no-repeat; }   /* orange waves, matches the V368 warm home */
 .wk-demo::after { background: linear-gradient(180deg, rgba(12, 16, 26, 0), rgba(12, 16, 26, .15)); }
 .wk-demo > span { display: block; min-width: 0; }
 .wk-win {
