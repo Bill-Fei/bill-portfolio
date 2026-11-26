@@ -1,0 +1,71 @@
+/* V368 glass material — extended from the cover's hand-held prompt slab.
+   Warm frosted fill + bright gradient rim + inner top highlight + soft vermilion bloom.
+   Home view only. No backdrop-filter on anything that contains video (Safari stalls). */
+.view-home, body[data-route="home"] .site-header {
+  --g-fill: linear-gradient(140deg, rgba(255, 150, 110, .13) 0%, rgba(255, 74, 28, .06) 36%, rgba(24, 8, 5, .42) 100%);
+  --g-base: linear-gradient(#0b0605, #0b0605);
+  --g-rim: linear-gradient(135deg, rgba(255, 214, 190, .62) 0%, rgba(255, 120, 70, .32) 22%, rgba(255, 255, 255, .05) 52%, rgba(255, 90, 40, .22) 80%, rgba(255, 176, 64, .5) 100%);
+  --g-rim-hot: linear-gradient(135deg, rgba(255, 230, 210, .9) 0%, rgba(255, 120, 70, .6) 24%, rgba(255, 255, 255, .08) 52%, rgba(255, 90, 40, .4) 80%, rgba(255, 190, 90, .8) 100%);
+  --g-shadow: inset 0 1px 0 rgba(255, 232, 214, .3), inset 0 -20px 40px -30px rgba(255, 90, 40, .35), 0 24px 60px -28px rgba(255, 74, 28, .45);
+  --g-shadow-hot: inset 0 1px 0 rgba(255, 240, 226, .45), inset 0 -24px 48px -28px rgba(255, 90, 40, .5), 0 0 0 1px rgba(255, 120, 70, .08), 0 30px 80px -26px rgba(255, 74, 28, .7);
+}
+
+/* ---- case cards keep the home-theme shell; glass only on small accents ---- */
+.view-home .home-works .case-entry .entry-icon.entry-icon {
+  border: 1px solid transparent; border-radius: 14px;
+  background: linear-gradient(140deg, rgba(255, 150, 110, .2), rgba(255, 74, 28, .06) 50%, rgba(20, 6, 4, .5)) padding-box, var(--g-base) padding-box, var(--g-rim) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 214, .3), 0 8px 20px -10px rgba(255, 74, 28, .6);
+}
+.view-home .home-works .entry-own {
+  border-radius: 999px; border: 1px solid rgba(255, 150, 110, .35);
+  background: linear-gradient(140deg, rgba(255, 120, 70, .22), rgba(255, 74, 28, .06)); box-shadow: inset 0 1px 0 rgba(255, 232, 214, .25);
+}
+
+/* ---- buttons: glass pills + the Selected Works card hover (BorderGlow: edge light follows the cursor, smooth lift) ---- */
+.view-home .button {
+  --edge-proximity: 0; --cursor-angle: 45deg; --edge-sensitivity: 18;
+  --border-radius: 999px; --glow-padding: 26px;
+  --glow-color: hsl(18deg 100% 74% / 100%); --glow-color-60: hsl(18deg 100% 74% / 60%); --glow-color-50: hsl(18deg 100% 74% / 50%);
+  --glow-color-40: hsl(18deg 100% 74% / 40%); --glow-color-30: hsl(18deg 100% 74% / 30%); --glow-color-20: hsl(18deg 100% 74% / 20%); --glow-color-10: hsl(18deg 100% 74% / 10%);
+  position: relative; overflow: visible; isolation: isolate;
+  border-radius: 999px; border: 1px solid transparent;
+  box-shadow: var(--g-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+  transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s ease;
+}
+.view-home .button > :not(.case-glow) { position: relative; z-index: 2; }
+.view-home .button .case-glow {
+  position: absolute; inset: calc(var(--glow-padding) * -1); z-index: 1; display: block; pointer-events: none;
+  border-radius: calc(var(--glow-padding) + 999px);
+  opacity: calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity)));
+  mix-blend-mode: plus-lighter;
+  -webkit-mask-image: conic-gradient(from var(--cursor-angle) at center, #000 2.5%, transparent 12%, transparent 88%, #000 97.5%);
+  mask-image: conic-gradient(from var(--cursor-angle) at center, #000 2.5%, transparent 12%, transparent 88%, #000 97.5%);
+  transition: opacity .45s ease-out;
+}
+.view-home .button .case-glow::before {
+  content: ""; position: absolute; inset: var(--glow-padding); border-radius: 999px;
+  box-shadow:
+    inset 0 0 0 1px var(--glow-color), inset 0 0 1px var(--glow-color-60), inset 0 0 3px var(--glow-color-50),
+    inset 0 0 6px var(--glow-color-40), inset 0 0 14px var(--glow-color-30), inset 0 0 22px 2px var(--glow-color-20),
+    0 0 1px var(--glow-color-60), 0 0 3px var(--glow-color-50), 0 0 6px var(--glow-color-40),
+    0 0 14px var(--glow-color-30), 0 0 22px 2px var(--glow-color-20), 0 0 36px 2px var(--glow-color-10);
+}
+.view-home .button:not(:hover) .case-glow { opacity: 0; }
+.view-home .button:hover { transform: translate3d(0, -4px, 0); }
+.view-home .button b { display: inline-block; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.view-home .button.button-primary:hover b { transform: translateY(2px); }
+.view-home .button.button-quiet:hover b { transform: translateX(4px); }
+.view-home .button.button-primary,
+.view-home .hc .home-actions .button-primary {
+  color: #fff;
+  background: linear-gradient(140deg, rgba(255, 110, 60, .9), rgba(255, 74, 28, .78) 45%, rgba(200, 40, 12, .85)) padding-box, var(--g-rim-hot) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 220, .55), inset 0 -12px 24px -14px rgba(120, 20, 4, .6), 0 18px 44px -16px rgba(255, 74, 28, .6);
+}
+.view-home .button.button-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 236, 220, .6), inset 0 -12px 24px -14px rgba(120, 20, 4, .55), 0 26px 56px -18px rgba(255, 74, 28, .8); }
+.view-home .button.button-primary small, .view-home .button.button-primary b { color: rgba(255, 244, 236, .82); }
+.view-home .button.button-quiet { color: #fbe9e2; background: var(--g-fill) padding-box, linear-gradient(rgba(12, 6, 5, .55), rgba(12, 6, 5, .55)) padding-box, var(--g-rim) border-box; }
+.view-home .button.button-quiet:hover { box-shadow: var(--g-shadow), 0 22px 50px -22px rgba(255, 74, 28, .5); }
+
+@media (max-width: 900px) {
+}

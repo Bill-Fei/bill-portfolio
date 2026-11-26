@@ -1,4 +1,4 @@
-/* Claude 对讲机 home card: the dictation demo from the product site, rebuilt small.
+/* AI 对讲机 home card: the dictation demo from the product site, rebuilt small.
    On a warm backdrop: the right-hand end of a Mac keyboard on the left, the Claude window on the right.
    Hold right ⌥ -> words come in -> fillers struck and removed -> Claude fills the gaps
    -> the clean line lands in the input box. Runs only while the card is on screen. */
@@ -22,10 +22,10 @@
     box.innerHTML = `
       <span class="wk-kbd">${ROWS.map(r => `<span class="wk-row">${r.map(key).join('')}</span>`).join('')}</span>
       <span class="wk-win">
-        <span class="wk-bar"><i></i><i></i><i></i><span>Claude</span><span class="wk-pill"><b class="wk-spark"></b><span class="wk-pill-text">听写中</span></span></span>
+        <span class="wk-bar"><i></i><i></i><i></i><span>飞书 · 回复同事</span><span class="wk-pill"><svg class="wk-spark" viewBox="0 0 21.06 14.85" aria-hidden="true"><use href="#ac-glyph"/></svg><span class="wk-pill-text">听写中</span></span></span>
         <span class="wk-body">
           <span class="wk-heard"></span>
-          <span class="wk-input"><span class="wk-ph">回复 Claude…</span><span class="wk-typed"></span><i class="wk-caret"></i></span>
+          <span class="wk-input"><span class="wk-ph">输入消息…</span><span class="wk-typed"></span><i class="wk-caret"></i></span>
         </span>
       </span>`;
     const q = s => box.querySelector(s);

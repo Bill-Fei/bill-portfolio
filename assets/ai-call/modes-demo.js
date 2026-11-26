@@ -1,13 +1,14 @@
-/* Claude 对讲机 case, chapter 02 (三种用法): each way shown as a short live demo instead of a screenshot.
-   talk    右 ⌘ 对讲: hold, ask once; Claude answers in voice + text, then the window closes.
-   dictate 右 ⌥ 听写: speech lands in any input box as clean text; Claude does not answer.
+/* AI 对讲机 case, chapter 03 (三种用法): each way shown as a short live demo instead of a screenshot.
+   talk    右 ⌘ 对讲: tap to start, ask; the answer comes in voice + text, keep talking, tap again to pause.
+   dictate 右 ⌥ 听写: speech lands in any input box as clean text; the AI does not answer.
    call    网页通话: no key, the turns keep going like a phone call.
-   Chapter 03 adds the voice / speed / model picker and the daily Obsidian note.
+   Chapter 04 adds the voice / speed / model picker and the daily Obsidian note.
+   Chapter 02 (替你动手): four clips cut from the film, one at a time; tabs switch, auto-advance while on screen.
    Each runs only while it is on screen; reduced motion shows the finished frame. */
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const SPARK = '<svg class="acd-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/></svg>';
+  const SPARK = '<svg class="acd-spark" viewBox="0 0 21.06 14.85" aria-hidden="true"><use href="#ac-glyph"/></svg>';
   const WAVE = '<span class="acd-wave"><i></i><i></i><i></i><i></i><i></i></span>';
   const KEY = (sym, name) => `<span class="acd-keyrow"><span class="acd-key"><b>${sym}</b><small>${name}</small></span><span class="acd-hint"></span></span>`;
   async function type(el, text, ms) { el.textContent = ''; for (const ch of text) { el.textContent += ch; await wait(ms); } }
@@ -22,21 +23,23 @@
       const q = s => box.querySelector(s);
       const ui = { float: q('.acd-float'), status: q('.acd-status b'), wave: q('.acd-wave'), q: q('.acd-q'), a: q('.acd-a'), key: q('.acd-key'), hint: q('.acd-hint') };
       return {
-        final() { ui.float.classList.add('on'); ui.status.textContent = '在说…'; ui.q.textContent = Q; ui.a.textContent = A; ui.hint.textContent = '按一次，问一句'; },
+        final() { ui.float.classList.add('on'); ui.status.textContent = '在说…'; ui.q.textContent = Q; ui.a.textContent = A; ui.hint.textContent = '点一下开始，再点暂停'; },
         async run() {
+          const tap = async () => { ui.key.classList.add('down'); await wait(200); ui.key.classList.remove('down'); };
           ui.float.classList.remove('on'); ui.q.textContent = ''; ui.a.textContent = ''; ui.wave.className = 'acd-wave';
-          ui.hint.textContent = '按住右 ⌘ 说话';
+          ui.hint.textContent = '点一下右 ⌘';
           await wait(1100);
-          ui.key.classList.add('down'); ui.float.classList.add('on'); ui.status.textContent = '在听…'; ui.wave.classList.add('in');
+          await tap(); ui.float.classList.add('on'); ui.status.textContent = '在听…'; ui.wave.classList.add('in'); ui.hint.textContent = '不用按着，直接说';
+          await wait(300);
           await type(ui.q, Q, 90);
-          await wait(350);
-          ui.key.classList.remove('down'); ui.wave.className = 'acd-wave'; ui.status.textContent = '在想…'; ui.hint.textContent = '松手发送';
+          await wait(450);
+          ui.wave.className = 'acd-wave'; ui.status.textContent = '在想…'; ui.hint.textContent = '说完它自己知道';
           await wait(800);
-          ui.status.textContent = '在说… · Esc 停止'; ui.wave.classList.add('out');
+          ui.status.textContent = '在说…'; ui.wave.classList.add('out');
           await type(ui.a, A, 75);
-          ui.wave.className = 'acd-wave';
-          await wait(1600);
-          ui.float.classList.remove('on'); ui.hint.textContent = '说完就收起，再问再按';
+          ui.wave.className = 'acd-wave'; ui.status.textContent = '在听…'; ui.hint.textContent = '还可以接着问';
+          await wait(1700);
+          await tap(); ui.float.classList.remove('on'); ui.hint.textContent = '再点一下，暂停';
           await wait(2000);
         }
       };
@@ -99,7 +102,7 @@
       const ui = { time: q('.acd-time'), orb: q('.acd-orb'), who: q('.acd-who'), line: q('.acd-line'), dots: [...box.querySelectorAll('.acd-turns i')] };
       let sec = 42;
       const tick = () => { sec++; ui.time.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
-      const show = (who, text) => { ui.who.textContent = who === 'you' ? '你在说' : 'Claude 在说'; ui.line.className = 'acd-line ' + who; ui.orb.className = 'acd-orb ' + (who === 'you' ? 'listen' : 'speak'); return text; };
+      const show = (who, text) => { ui.who.textContent = who === 'you' ? '你在说' : 'AI 在说'; ui.line.className = 'acd-line ' + who; ui.orb.className = 'acd-orb ' + (who === 'you' ? 'listen' : 'speak'); return text; };
       return {
         final() { show('claude', ''); ui.line.textContent = TURNS[3][1]; ui.dots.slice(0, 4).forEach((d, i) => d.classList.add(TURNS[i][0])); },
         async run() {
@@ -182,4 +185,22 @@
     document.querySelectorAll('[data-ac-note]').forEach(note);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  // Chapter 02: one clip at a time; clips load only when the block gets near, play only while on screen,
+  // and after one plays through the next tab takes over (wraps around).
+  document.querySelectorAll('[data-ac-tasks]').forEach(root => {
+    const buttons = [...root.querySelectorAll('.ac-tabs button')], clips = [...root.querySelectorAll('video[data-ac-clip]')];
+    const said = root.querySelector('.ac-said');
+    let current = 0, visible = false;
+    const sync = () => clips.forEach((v, i) => {
+      const on = i === current;
+      v.classList.toggle('on', on); buttons[i].setAttribute('aria-pressed', String(on));
+      if (on && visible && !document.hidden && !reduced) v.play().catch(() => {}); else v.pause();
+    });
+    const go = i => { current = i; clips[i].currentTime = 0; said.textContent = clips[i].dataset.said; sync(); };
+    buttons.forEach((b, i) => b.addEventListener('click', () => go(i)));
+    clips.forEach((v, i) => v.addEventListener('ended', () => { if (i === current) go((i + 1) % clips.length); }));
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) clips.forEach(v => { if (v.preload === 'none') v.preload = 'auto'; }); }, { rootMargin: '600px 0px' }).observe(root);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: .35 }).observe(root);
+    document.addEventListener('visibilitychange', sync);
+  });
 })();

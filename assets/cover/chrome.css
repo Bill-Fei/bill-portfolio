@@ -1,0 +1,100 @@
+/* V368 site chrome (every page): header nav capsule, wordmark dot, case top bar.
+   Nav: no lift, no extra ring — hover simply previews the selected state, with a smooth fade. */
+.site-header .wordmark i { background: #ff4a1c; box-shadow: 0 0 14px rgba(255, 74, 28, .9); }
+
+.site-header .global-nav {
+  gap: 4px; padding: 5px; border: 1px solid transparent; border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 50%, rgba(10, 8, 8, .4)) padding-box,
+              linear-gradient(135deg, rgba(255, 236, 226, .38), rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, .04) 60%, rgba(255, 140, 90, .3)) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 14px 34px -18px rgba(0, 0, 0, .8);
+  -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+}
+.site-header .global-nav a,
+.site-header .global-nav .nav-featured,
+.site-header .global-nav a:hover,
+.site-header .global-nav .nav-featured:hover,
+.site-header .global-nav a.active,
+.site-header .global-nav .nav-featured.active {
+  border-color: transparent; border-radius: 999px; transform: none;
+  transition: background-color .45s cubic-bezier(.2,.8,.2,1), color .45s ease, box-shadow .45s ease;
+}
+.site-header .global-nav a,
+.site-header .global-nav .nav-featured { color: rgba(235, 228, 224, .62); background-color: transparent; box-shadow: none; }
+.site-header .global-nav a small,
+.site-header .global-nav .nav-featured small { color: rgba(235, 228, 224, .4); transition: color .45s ease; }
+.site-header .global-nav .nav-featured b { color: rgba(235, 228, 224, .5); transition: color .45s ease; }
+/* hover = selected look */
+.site-header .global-nav a:hover,
+.site-header .global-nav .nav-featured:hover,
+.site-header .global-nav a.active,
+.site-header .global-nav .nav-featured.active {
+  color: #140806; background-color: rgba(255, 246, 240, .97);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 20px -8px rgba(0, 0, 0, .5);
+}
+.site-header .global-nav a:hover small, .site-header .global-nav a.active small,
+.site-header .global-nav .nav-featured:hover small, .site-header .global-nav .nav-featured.active small { color: #ff4a1c; }
+.site-header .global-nav a:hover b, .site-header .global-nav a.active b,
+.site-header .global-nav .nav-featured:hover b, .site-header .global-nav .nav-featured.active b { color: #e0401a; }
+/* hover/selected text fully dark (old V25 rule kept the featured label at .8 opacity) */
+.site-header .global-nav a:hover span, .site-header .global-nav a.active span,
+.site-header .global-nav .nav-featured:hover span, .site-header .global-nav .nav-featured.active span { opacity: 1; }
+/* ≤900px the labels are drawn by ::after (首页/履历/精选) — older rules painted the featured one light even on hover */
+@media (max-width: 900px) {
+  .site-header .global-nav a::after, .site-header .global-nav .nav-featured:not(.active)::after { color: rgba(235, 228, 224, .7); transition: color .45s ease; }
+  .site-header .global-nav a:hover::after, .site-header .global-nav a.active::after,
+  .site-header .global-nav .nav-featured:hover::after, .site-header .global-nav .nav-featured.active::after,
+  .site-header .global-nav .nav-featured:not(.active):hover::after { color: #140806; }
+}
+
+/* ---- case top bar: iOS-style liquid glass (all case pages) ----
+   Layers: ::after = clear body (light blur, high saturation), ::before = 1px hairline edge light. No wide rim band, no sheen, no lines. */
+body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar {
+  position: fixed; overflow: hidden; isolation: auto;
+  padding: 0 22px; min-height: 54px; border: 0; border-radius: 999px;
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  background: rgba(255, 255, 255, .035);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .2);
+}
+body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar::after {
+  content: ""; display: block; position: absolute; inset: 0; z-index: -2; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015));
+  -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.04); backdrop-filter: blur(10px) saturate(180%) brightness(1.04);
+  opacity: 1; filter: none; transform: none; animation: none; mix-blend-mode: normal; height: auto; left: 0; right: 0; top: 0;
+}
+body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar::before {
+  /* hairline rim only: a 1px edge light, brighter at the top, no wide refraction band */
+  content: ""; display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  padding: 1px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .1) 45%, rgba(255, 255, 255, .06) 70%, rgba(255, 255, 255, .2));
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 1; filter: none; transform: none; animation: none;
+}
+body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar .back-link,
+body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar .back-link:hover {
+  border: 0; border-radius: 999px; padding: 0 10px; min-height: 32px; color: #fff;
+  background: transparent; box-shadow: none;
+}
+body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar .back-link::before,
+body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar .back-link::after { content: none; display: none; }
+body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar .back-link:hover { opacity: .7; }
+@media (max-width: 900px) {
+  body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar { min-height: 44px; padding: 0 10px; }
+}
+
+/* ---- phone: smaller nav capsule, taller case bar with smaller type ---- */
+@media (max-width: 620px) {
+  .site-header .global-nav { gap: 2px; padding: 3px; align-self: center; height: auto; }
+  .site-header .global-nav a,
+  .site-header .global-nav .nav-featured,
+  .site-header .global-nav a.active,
+  .site-header .global-nav .nav-featured.active { min-height: 30px; height: 30px; padding: 0 10px; }
+  .site-header .global-nav a::after,
+  .site-header .global-nav .nav-featured::after { font-size: 11px; }
+}
+@media (max-width: 900px) {
+  body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar { min-height: 50px; height: 50px; padding: 0 22px 0 14px; }
+  body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar .back-link { font-size: 11px; min-height: 30px; padding: 0 6px; }
+  body[data-route^="case-"] .case-view.is-active .case-topbar.case-topbar .case-current-label { font-size: 10px; letter-spacing: .06em; }
+}

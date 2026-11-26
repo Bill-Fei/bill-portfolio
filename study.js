@@ -117,7 +117,7 @@ const mediaFeedback = (() => {
 })();
 const deferredMedia = (() => {
   let observer;
-  const selector = 'img[data-media-src], video';
+  const selector = 'img[data-media-src], video:not([data-ac-clip])';
   const activate = (element, includeVideo = false) => {
     if (!element || !element.closest('[data-view]')?.classList.contains('is-active')) return;
     mediaFeedback.attach(element);
@@ -216,7 +216,7 @@ const caseChapters = {
     ['01-why', '01', '从 1.0 到 2.0'], ['02-hammer', '02', '全谱流光'], ['03-foundations', '03', '基础规范'], ['05-together', '04', '贯穿全场景']
   ],
   'ai-call': [
-    ['01-origin', '01', '起点'], ['02-modes', '02', '三种用法'], ['03-tune', '03', '声音与笔记'], ['05-local', '04', '本地优先'], ['07-making', '05', '和 AI 一起做']
+    ['01-origin', '01', '起点'], ['02-act', '02', '替你动手'], ['02-modes', '03', '三种用法'], ['03-tune', '04', '声音与笔记'], ['05-local', '05', '本地优先'], ['07-making', '06', '和 AI 一起做']
   ]
 };
 const legionChapterAliases = { '02': '01', '08': '07', '09': '07', '10': '11', '13': '12' };

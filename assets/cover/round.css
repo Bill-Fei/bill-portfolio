@@ -1,0 +1,30 @@
+/* V368 site-wide rounded corners (home + every case page).
+   Only boxes that render a visible edge (fill / full border / media); layout wrappers stay as they are.
+   Radii: frames 12 · panels 9 · small chips 6 · buttons pill. */
+:root { --r-frame: 12px; --r-panel: 9px; --r-chip: 6px; }
+
+/* buttons everywhere */
+.button, .case-view .button, .back-link, .case-floating-back { border-radius: 999px; }
+
+/* evidence grids (all cases) */
+.case-evidence-grid { border-radius: var(--r-frame); overflow: hidden; }
+
+/* AUI 1.0 */
+.aui-figma-frame { border-radius: var(--r-frame); overflow: hidden; }
+.aui-figma-frame img { border-radius: 0; }
+.aui-design-marquee { border-radius: var(--r-frame); overflow: clip; }
+.mobile-system-showcase { border-radius: var(--r-frame); }
+.mobile-system-slide-board { border-radius: var(--r-panel); }
+
+/* Generative UI */
+.gen-role-triad, .gen-implementation-flow, .gen-story-home-stage, .gen-flow-foundation,
+.gen-primary-flow, .gen-delivery-foundation, .gen-device-system { border-radius: var(--r-frame); }
+.gen-role-triad, .gen-implementation-flow, .gen-story-home-stage { overflow: hidden; }
+.gen-role-triad > div, .gen-implementation-flow > div, .gen-primary-flow > div,
+.role-ai, .role-frontend, .role-platform, .gen-shared-semantics, .gen-device-card, .gen-model-gate { border-radius: var(--r-panel); }
+.case-paradigm img { border-radius: var(--r-panel); }
+.gen-device-card span, .gen-primary-flow span, .gen-shared-semantics span { border-radius: var(--r-chip); }
+
+/* Legion */
+.legion-figure { border-radius: var(--r-frame); overflow: hidden; }
+.legion-figure img { border-radius: 0; }

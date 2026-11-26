@@ -1,0 +1,264 @@
+/* V368 home cover: hand-held prompt glass */
+.home-hero.hc {
+  --hc-accent: #ff4a1c;
+  --hc-dim: #8a6a62;
+  --hc-rw: min(100vw, 160svh);            /* photo rig width (16:10) */
+  --hc-rh: calc(var(--hc-rw) * .625);
+  display: block;
+  min-height: max(100svh, 720px);
+  background: #000;
+  overflow: hidden;
+}
+.hc .hc-mono { font: 400 11px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--hc-dim); }
+
+/* giant english, sits behind the photo (photo is screen-blended) */
+.hc-giant {
+  position: absolute; z-index: 0; left: 0; right: 0; bottom: -.2em; pointer-events: none;
+  font: 800 clamp(120px, 15.5vw, 300px)/.8 var(--sans); letter-spacing: -.055em; white-space: nowrap; text-align: center;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 110, 70, .22);
+}
+.hc-giant span { color: transparent; -webkit-text-stroke: 0;
+  background: linear-gradient(180deg, rgba(255, 176, 64, .18), rgba(255, 74, 28, .05) 70%); -webkit-background-clip: text; background-clip: text; }
+
+/* photo rig: photo + glass text move together */
+.hc-rig {
+  position: absolute; z-index: 1; right: 0; top: 0; width: var(--hc-rw); height: var(--hc-rh);
+  container-type: inline-size; pointer-events: none;
+  animation: hc-breathe 8s ease-in-out infinite;
+}
+@keyframes hc-breathe { 50% { transform: translateY(-5px); } }
+.hc-photo {
+  position: absolute; inset: 0; background: url(hand.webp) center/100% 100% no-repeat; mix-blend-mode: screen;
+  /* soften the hard crop: fade right + bottom edges (and a touch on the left) into black */
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 16%, #000 94%, transparent 100%), linear-gradient(to top, transparent 0, #000 22%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  mask-image: linear-gradient(to left, transparent 0, #000 16%, #000 94%, transparent 100%), linear-gradient(to top, transparent 0, #000 22%);
+  opacity: 0; filter: brightness(.4); transition: opacity .5s ease, filter .9s cubic-bezier(.3,.7,.2,1);
+}
+.hc.is-lit .hc-photo { opacity: 1; filter: none; }
+
+/* glass slab in photo: x 10.85%–87.77%, y 19.9%–48.2% */
+.hc-slab { position: absolute; left: 10.85%; top: 19.9%; width: 76.92%; height: 28.3%; }
+.hc-state {
+  position: absolute; left: 6.2%; top: 12%; display: flex; align-items: center; gap: .8em;
+  font-size: max(9px, .78cqw) !important; color: rgba(255, 236, 228, .78) !important;
+  opacity: 0; transition: opacity .3s;
+}
+.hc.is-lit .hc-state { opacity: 1; }
+.hc-state i { width: .62em; height: .62em; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; animation: hc-pulse 1s ease-in-out infinite; }
+.hc.is-sent .hc-state i { animation: none; background: #fff; }
+@keyframes hc-pulse { 50% { opacity: .3; } }
+.hc-q {
+  position: absolute; left: 5.8%; top: 50%; transform: translateY(-46%);
+  font: 600 3.85cqw/1 var(--sans); letter-spacing: -.03em; white-space: nowrap; color: #fff;
+  text-shadow: 0 0 1.6cqw rgba(255, 180, 150, .6), 0 0 2px rgba(255, 255, 255, .9);
+}
+.hc-caret { display: inline-block; width: .07em; height: .9em; margin-left: .14em; vertical-align: -.1em; border-radius: 2px; background: #fff; box-shadow: 0 0 12px #fff; animation: hc-blink 1s steps(1) infinite; }
+.hc.is-typing .hc-caret { animation: none; opacity: 1; }   /* solid while typing, blinks when idle */
+@keyframes hc-blink { 50% { opacity: 0; } }
+.hc-send {
+  pointer-events: auto; cursor: pointer; background: none; border: 0; font: inherit; appearance: none;
+  position: absolute; left: 6.2%; bottom: 12%; display: flex; align-items: center; gap: .7em;
+  font-size: max(9px, .78cqw) !important; color: rgba(255, 226, 214, .55) !important;
+}
+.hc-send kbd { font: inherit; padding: .25em .6em; border: 1px solid rgba(255, 226, 214, .35); border-radius: .5em; transition: background .2s, color .2s, transform .2s; }
+.hc.is-sent .hc-send kbd { background: #fff; color: var(--hc-accent); border-color: #fff; }
+.hc.is-sent .hc-send { color: rgba(255, 236, 228, .8) !important; }
+
+/* spec dimension line */
+.hc-dim { position: absolute; left: 10.85%; width: 76.92%; top: 16.4%; height: 10px; border-left: 1px solid #4a2a22; border-right: 1px solid #4a2a22; font-size: max(8px, .62cqw) !important; color: #6b4a42 !important; }
+.hc-dim::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 1px dashed #4a2a22; }
+.hc-dim span { position: absolute; left: 50%; top: -.6em; transform: translateX(-50%); padding: 0 1.2em; background: #000; white-space: nowrap; }
+
+/* vertical side label */
+.hc-vert { position: absolute; z-index: 2; left: clamp(20px, 2.4vw, 46px); top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; font-size: 10px !important; color: #5a3d36 !important; letter-spacing: .3em !important; }
+
+/* answer */
+.hc-answer { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--hc-rh) * .53); }
+.hc-answer .hc-inner { width: min(1600px, calc(100% - 320px)); margin: 0 auto; }
+.hc-thread { position: absolute; left: max(calc((100% - 1600px) / 2), 160px); top: calc(var(--hc-rh) * .482); z-index: 2; width: 1px; height: 0;
+  background: linear-gradient(var(--hc-accent), rgba(255, 74, 28, .1)); transition: height .3s cubic-bezier(.3,.7,.2,1); }
+.hc.is-sent .hc-thread { height: calc(var(--hc-rh) * .045); }
+.hc-think { display: flex; align-items: center; gap: 12px; color: #b89a91 !important; }
+.hc-think .hc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hc-accent); box-shadow: 0 0 12px var(--hc-accent); }
+.hc-bar { width: 72px; height: 2px; border-radius: 2px; background: #2a1712; overflow: hidden; }
+.hc-bar i { display: block; height: 100%; width: 0; background: var(--hc-accent); }
+.hc.is-thinking .hc-bar i { width: 100%; transition: width 1.1s cubic-bezier(.4,0,.2,1); }
+.hc.is-found .hc-bar { display: none; }
+.hc-think b { font-weight: 400; color: #fff; }
+.hc-found { margin: 14px 0 0 -.05em; font: 700 clamp(80px, 8.4vw, 150px)/.95 var(--sans); letter-spacing: -.055em; color: #fff4ee; }
+.hc-found b { color: var(--hc-accent); text-shadow: 0 0 30px rgba(255, 74, 28, .5); }
+.hc-found small { margin-left: .5em; font: italic 300 .2em var(--sans); letter-spacing: 0; color: #8a6a62; vertical-align: .35em; }
+.hc-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 20px; }
+.hc-who strong { font: 600 clamp(22px, 1.8vw, 30px) var(--sans); color: #fff; }
+.hc-who span { font: 400 12px var(--mono); letter-spacing: .14em; color: #a5877e; }
+.hc-who em { font-style: normal; font: 400 12px var(--mono); letter-spacing: .1em; color: #6f5048; }
+.hc-desc { max-width: 620px; margin: 14px 0 26px; font: 400 clamp(14px, 1.05vw, 17px)/1.75 var(--sans); color: #b5a29c; }
+.hc .home-actions .button-primary { background: #fff4ee; color: #120806; }
+.hc-step { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
+.hc-step.is-in { opacity: 1; transform: none; }
+.hc.is-static :is(.hc-rig, .hc-rig *, .hc-step, .hc-thread, .hc-bar i, .hc-scribble path, .hc-hit) { transition: none !important; }  /* intro only; buttons keep their hover transitions */
+
+@media (max-width: 1440px) and (min-width: 901px) {
+  .hc-answer .hc-inner { width: min(1600px, calc(100% - 280px)); }
+  .hc-thread { left: 140px; }
+}
+@media (max-height: 820px) and (min-width: 901px) {
+  .hc-found { font-size: clamp(72px, 7vw, 118px); }
+  .hc-desc { margin: 10px 0 20px; }
+}
+@media (max-width: 900px) {
+  /* size the rig so the glass slab (76.92% of rig width, starting at 10.85%) sits inside a 24px safe gutter */
+  .home-hero.hc { --hc-gut: 24px; --hc-rw: calc((100vw - var(--hc-gut) * 2) / .7692); min-height: 100svh; }
+  .hc-rig { right: auto; left: calc(var(--hc-gut) - var(--hc-rw) * .1085); top: 84px; }
+  .hc-answer { top: calc(84px + var(--hc-rh) * .56); }
+  .hc-answer .hc-inner { width: calc(100% - var(--hc-gut) * 2); }
+  .hc-thread { left: var(--hc-gut); top: calc(84px + var(--hc-rh) * .482); }
+  .hc-vert, .hc-dim, .hc-send, .hc-found small, .hc-slab::before, .hc-slab::after { display: none; }
+  .hc-q { left: 6%; font-size: 4.05cqw; transform: translateY(-30%); }
+  .hc-state { left: 6.4%; top: 14%; }
+  .hc-found { font-size: clamp(64px, 19vw, 96px); }
+  .hc-giant { font-size: 30vw; }
+}
+@media (min-width: 621px) and (max-width: 900px) {
+  .home-hero.hc { --hc-gut: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .hc-rig { animation: none; } }
+
+/* searching shimmer (from the first draft) */
+.hc-shimmer { background: linear-gradient(90deg, #7a4a3e 0%, #fff1e6 50%, #7a4a3e 100%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: hc-sh 1.2s linear infinite; }
+@keyframes hc-sh { to { background-position: -200% 0; } }
+
+/* send = replay: the glass rig is pointer-events:none, so only the button takes clicks */
+.hc-slab .hc-send { pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; appearance: none; }
+.hc-slab .hc-send kbd { transition: background .35s ease, color .35s ease, border-color .35s ease, transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+.hc-slab .hc-send:hover kbd { border-color: #fff; box-shadow: 0 0 14px rgba(255, 220, 200, .55); transform: translateY(-1px); }
+.hc-slab .hc-send:active kbd { transform: scale(.94); }
+.hc-slab .hc-send:focus-visible { outline: 1px solid #fff; outline-offset: 4px; border-radius: 6px; }
+.hc.is-replay .hc-found { animation: hc-pop .7s cubic-bezier(.2,.9,.2,1.15); }
+@keyframes hc-pop { 0% { opacity: 0; transform: translateY(14px) scale(.98); } 100% { opacity: 1; transform: none; } }
+
+/* phone/tablet: hero hugs its content instead of filling 100svh; giant type tucks right under the buttons */
+@media (max-width: 900px) {
+  .home-hero.hc { min-height: 0; }
+  .hc-answer { position: relative; top: auto; padding-top: calc(84px + var(--hc-rh) * .56); padding-bottom: calc(30vw * .9 + 40px); }
+  .hc-giant { bottom: -.16em; }
+}
+
+/* two-line result: "找到了。" and the name close in size (≈1.2 : 1), so neither shouts over the other */
+.hc-found { font-size: clamp(64px, 6.1vw, 112px); }
+.hc-who { margin-top: 12px; row-gap: 10px; }
+.hc-who strong { font: 700 clamp(34px, 3.1vw, 56px)/1 var(--sans); letter-spacing: -.035em; color: #fff; margin-right: 6px; }
+.hc-who span { font: 400 12px var(--mono); letter-spacing: .14em; color: #c9ada4; }
+.hc-who em { flex-basis: 100%; }
+@media (max-height: 820px) and (min-width: 901px) {
+  .hc-found { font-size: clamp(58px, 5.4vw, 98px); }
+  .hc-who strong { font-size: clamp(32px, 2.8vw, 50px); }
+}
+@media (max-width: 900px) {
+  .hc-found { font-size: clamp(52px, 15vw, 74px); }
+  .hc-who strong { font-size: clamp(30px, 8vw, 40px); }
+}
+
+/* gap between the two result lines + a hand-drawn arrow from "找到了。" down to the name */
+.hc-who { margin-top: clamp(20px, 2.2vw, 34px); }
+.hc-name { position: relative; display: inline-block; }
+.hc-dot { position: relative; display: inline-block; }
+.hc-scribble {   /* anchored to the "。" ring: starts under it, hooks back toward the name */
+  position: absolute; width: 1.5em; height: 1.125em; left: calc(50% - 1.5em * 97 / 120 - 3px); top: calc(100% - .08em - 3px); overflow: visible; pointer-events: none;
+  stroke: #ff6a3a; stroke-width: 2.6; filter: drop-shadow(0 0 6px rgba(255, 74, 28, .45));
+}
+.hc-scribble path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.hc.is-found .hc-scribble-line { stroke-dashoffset: 0; transition: stroke-dashoffset .6s cubic-bezier(.6, 0, .3, 1) .25s; }
+.hc.is-found .hc-scribble-head { stroke-dashoffset: 0; transition: stroke-dashoffset .22s ease-out .8s; }
+@media (max-width: 900px) {
+  .hc-scribble { stroke-width: 2.2; }
+}
+/* name sits alone on its line so the arrow tip never touches the English line */
+.hc-who strong { flex-basis: 100%; }
+.hc-who { row-gap: 12px; }
+
+/* fit-to-screen (desktop ≥901px), keeping the reference composition:
+   big glass whose left edge lines up with the text column, hand on the right, name + English on one line.
+   Order of give: 1) slide the whole rig up (dimension line tucks right under the 88px header)
+                  2) only then scale the rig down — still left-aligned with the text, never pushed to the right.
+   --hc-ah = measured height of the answer block (set by cover.js). */
+@media (min-width: 901px) {
+  .home-hero.hc {
+    --hc-ah: 380px;
+    --hc-avail: max(100svh, 520px);
+    --hc-pad: clamp(56px, 9svh, 110px);               /* space between the buttons and the hero's bottom rule */
+    --hc-tl: max((100vw - 1600px) / 2, 140px);         /* text column left edge */
+    --hc-rh: min(
+      min(100vw, 160svh) * .625,
+      max((var(--hc-avail) - var(--hc-ah) - var(--hc-pad) - 100px) / .366, 30vw)
+    );
+    --hc-rw: calc(var(--hc-rh) / .625);
+    /* stay at top:0 when there is room; otherwise slide up, but the dimension line (16.4%) never goes above 100px */
+    --hc-rt: calc(6px + max(100px - var(--hc-rh) * .164, min(0px, var(--hc-avail) - var(--hc-ah) - var(--hc-pad) - var(--hc-rh) * .53)));   /* +6px: whole cover sits 6px lower (taken from the space under the buttons) */
+    min-height: var(--hc-avail);
+  }
+  .home-hero.hc {
+    --hc-rl: calc(var(--hc-tl) - var(--hc-rw) * .1085);          /* glass left edge = text column (may crop the photo's black left margin) */
+    --hc-ex: max(0px, 100vw - var(--hc-rl) - var(--hc-rw));     /* extra glass length so the hand reaches the right edge */
+  }
+  .hc-rig { top: var(--hc-rt); right: auto; left: var(--hc-rl); }
+  /* type inside the glass scales with the photo height, not with the stretched width */
+  .hc-q { left: calc(var(--hc-rw) * .0446); font-size: calc(var(--hc-rw) * .0385 + 2px); text-shadow: 0 0 calc(var(--hc-rw) * .016) rgba(255, 180, 150, .6), 0 0 2px rgba(255, 255, 255, .9); }
+  .hc-state, .hc-send { left: calc(var(--hc-rw) * .0477); font-size: max(9px, var(--hc-rw) * .0078) !important; }
+  .hc-dim { font-size: max(8px, var(--hc-rw) * .0062) !important; }
+  .hc-answer { top: calc(var(--hc-rt) + var(--hc-rh) * .53); }
+  .hc-thread { top: calc(var(--hc-rt) + var(--hc-rh) * .482); }
+  /* name and English on one line (reference layout); English starts clear of the arrow head */
+  .hc-who strong { flex-basis: auto; margin-right: 0; }
+  .hc-who span { margin-left: 22px; }
+  .hc-who em { flex-basis: 100%; }
+}
+@media (min-width: 1441px) { .home-hero.hc { --hc-tl: max((100vw - 1600px) / 2, 160px); } }
+/* short windows: one size step smaller so the glass can stay big */
+@media (max-height: 760px) and (min-width: 901px) {
+  .hc-found { font-size: clamp(50px, 4.8vw, 80px); }
+  .hc-who { margin-top: 18px; row-gap: 8px; }
+  .hc-who strong { font-size: clamp(28px, 2.5vw, 42px); }
+  .hc-desc { margin: 8px 0 16px; font-size: 14px; line-height: 1.6; }
+  .home-hero.hc { --hc-pad: clamp(36px, 7svh, 52px); }
+}
+/* side label never wraps into a second column; drop it when the window is too short to hold it */
+.hc-vert { white-space: nowrap; }
+@media (max-height: 640px) and (min-width: 901px) { .hc-vert { display: none; } }
+/* ≤600px tall: drop the one-line description so glass + buttons still fit */
+@media (max-height: 600px) and (min-width: 901px) { .hc-desc { display: none; } .hc .home-actions { margin-top: 18px; } }
+
+/* stretchable glass: the photo is cut in three — left cap (0–30%), plain glass middle (30–50%, stretched by --hc-ex), hand (50–100%).
+   --hc-ex is 0 on phone/tablet, so there it is the untouched photo. */
+.hc { --hc-ex: 0px; }   /* low specificity: the desktop rule (.home-hero.hc) wins */
+.hc-rig { width: calc(var(--hc-rw) + var(--hc-ex)); }
+.hc-photo { background: none; }
+.hc-photo i { position: absolute; top: 0; height: 100%; background: url(hand.webp) no-repeat; }
+.hc-p1 { left: 0; width: calc(var(--hc-rw) * .3 + 1px); background-size: var(--hc-rw) 100% !important; background-position: 0 0 !important; }
+.hc-p2 { left: calc(var(--hc-rw) * .3); width: calc(var(--hc-rw) * .2 + var(--hc-ex) + 1px);
+  background-size: calc(var(--hc-rw) + var(--hc-ex) * 5) 100% !important;
+  background-position: calc(var(--hc-rw) * -.3 - var(--hc-ex) * 1.5) 0 !important; }
+.hc-p3 { left: calc(var(--hc-rw) * .5 + var(--hc-ex)); width: calc(var(--hc-rw) * .5); background-size: var(--hc-rw) 100% !important; background-position: calc(var(--hc-rw) * -.5) 0 !important; }
+.hc-slab, .hc-dim { left: calc(var(--hc-rw) * .1085); width: calc(var(--hc-rw) * .7692 + var(--hc-ex)); }
+
+/* result reveal: softer and slower — each line drifts up 10px out of a light blur, one after another */
+.hc-step { opacity: 0; transform: translateY(10px); filter: blur(6px);
+  transition: opacity .9s cubic-bezier(.22, .61, .36, 1), transform 1s cubic-bezier(.16, 1, .3, 1), filter .9s cubic-bezier(.22, .61, .36, 1); }
+.hc-step.is-in { opacity: 1; transform: none; filter: none; }
+.hc.is-replay .hc-found { animation: none; }
+.hc.is-found .hc-scribble-line { transition: stroke-dashoffset .8s cubic-bezier(.6, 0, .3, 1) .55s; }
+.hc.is-found .hc-scribble-head { transition: stroke-dashoffset .26s ease-out 1.3s; }
+
+/* "HR · 正在输入" + three pulsing dots (chat-style), only while typing */
+.hc.is-typing [data-hc-state]::after {
+  content: ""; display: inline-block; width: .42em; height: .42em; margin: 0 1.5em 0 .75em; border-radius: 50%; vertical-align: .1em;
+  animation: hc-typing 1.05s ease-in-out infinite;
+}
+@keyframes hc-typing {
+  0%, 100% { background: #fff; box-shadow: .72em 0 0 rgba(255, 255, 255, .28), 1.44em 0 0 rgba(255, 255, 255, .28); }
+  33%      { background: rgba(255, 255, 255, .28); box-shadow: .72em 0 0 #fff, 1.44em 0 0 rgba(255, 255, 255, .28); }
+  66%      { background: rgba(255, 255, 255, .28); box-shadow: .72em 0 0 rgba(255, 255, 255, .28), 1.44em 0 0 #fff; }
+}
+@media (prefers-reduced-motion: reduce) { .hc.is-typing [data-hc-state]::after { animation: none; background: #fff; } }

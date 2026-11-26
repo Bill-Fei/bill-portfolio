@@ -1,0 +1,190 @@
+/* V368 home theme: retint the sections below the cover (career / works / contact)
+   from blue-violet to the cover's warm black + vermilion.
+   Scoped to the home view (and body[data-route="home"] for the shared header),
+   so case pages keep their own themes. Product UIs inside cards are untouched. */
+
+.view-home {
+  --hc-accent: #ff4a1c;
+  --bg: #050303;
+  --text: #fbf3ef;
+  --muted: #b3a29c;
+  --dim: #7d6b65;
+  --line: rgba(255, 214, 200, .12);
+  --blue: #ff4a1c;
+  --purple: #ff7a4d;
+  --slate: #c9a99e;
+  --panel: #120c0a;
+  --panel-strong: #1b1210;
+  background: #000;
+}
+
+/* ---------- 02 Career ---------- */
+.view-home .home-career { background: #000; border-top-color: rgba(255, 190, 170, .1); }
+.view-home .home-career::before { background: linear-gradient(90deg, rgba(255, 74, 28, .55), rgba(255, 150, 110, .14) 30%, transparent 72%); }
+.view-home .home-career .career-scene img { filter: sepia(.35) saturate(.6) hue-rotate(-12deg) brightness(.9); }
+.view-home .career-kicker { color: rgba(255, 106, 64, .92); }
+.view-home .career-brandline { color: rgba(201, 170, 160, .78); }
+.view-home .career-marker { background: rgba(255, 74, 28, .9); }
+.view-home .career-role-current .career-marker { background: #ff4a1c; box-shadow: 0 0 0 7px rgba(255, 74, 28, .2), 0 0 30px rgba(255, 74, 28, .38); }
+.view-home .career-role:hover .career-marker { box-shadow: 0 0 0 7px rgba(255, 74, 28, .15), 0 0 28px rgba(255, 74, 28, .3); }
+.view-home .career-role time { color: #b09a92; }
+.view-home .career-role-current time,
+.view-home .career-recognition span,
+.view-home .career-earlier article i,
+.view-home .career-selected i { color: #ff6a40; }
+.view-home .career-earlier h3, .view-home .career-earlier h3 span { color: #7a6862; }
+.view-home .career-selected { border-top-color: rgba(255, 190, 170, .15); color: rgba(201, 170, 160, .66); }
+.view-home .career-selected:hover { color: #c9b0a7; border-color: rgba(255, 74, 28, .52); }
+.view-home .career-v16 .career-timeline::before { background: linear-gradient(180deg, rgba(150, 120, 110, .9) 0%, rgba(255, 74, 28, .5) 58%, rgba(150, 120, 110, .14) 100%); }
+.view-home .career-v16 .career-earlier .career-kicker { color: rgba(201, 170, 160, .62); }
+.view-home .career-v16 .career-earlier article::before { background: #5a4842; box-shadow: 0 0 0 4px rgba(90, 72, 66, .14); }
+
+/* ---------- 03 Selected works: intro ---------- */
+.view-home .home-works { background: radial-gradient(ellipse at 86% 18%, rgba(255, 74, 28, .08), transparent 34%), #050303; border-top-color: rgba(255, 190, 170, .1); }
+.view-home .home-works::after { background: linear-gradient(180deg, rgba(0, 0, 0, .72), transparent 20%, transparent 82%, rgba(0, 0, 0, .72)); }
+.view-home .home-works.view-index::before { background: radial-gradient(ellipse at 50% 38%, rgba(255, 90, 40, .09), transparent 42%), radial-gradient(ellipse at 72% 58%, rgba(255, 140, 100, .05), transparent 38%); }
+.view-home .page-title em { color: #d9c3ba; }
+.view-home .index-intro::after { background: linear-gradient(90deg, transparent, rgba(255, 190, 170, .18)); }
+.view-home .index-title-lockup .page-title { text-shadow: 0 18px 70px rgba(255, 74, 28, .12); }
+.view-home .index-title-lockup .page-title::after { background: #ff4a1c; box-shadow: 0 0 24px rgba(255, 74, 28, .85); }
+.view-home .index-title-en { border-left-color: rgba(255, 190, 170, .25); color: #8f7b74; }
+.view-home .index-signature { border-left-color: rgba(255, 190, 170, .13); }
+.view-home .index-signature > b { color: rgba(240, 214, 205, .8); }
+.view-home .index-signature > i { background: rgba(255, 190, 170, .18); }
+.view-home .index-signature > i::after { background: #ff4a1c; box-shadow: 0 0 15px rgba(255, 74, 28, .75); }
+.view-home .index-signature > small { color: #85726b; }
+.view-home .index-intro .micro-copy { color: #c4b0a8; }
+.view-home .index-intro .micro-copy > i { border-color: #ff4a1c; box-shadow: 0 0 16px rgba(255, 74, 28, .45); }
+
+/* ---------- 03 Selected works: cards (shell only; screenshots / product demos keep their own colours) ---------- */
+.view-home .home-works .case-entry.case-entry {
+  --card-edge-a: 255 74 28;
+  --card-edge-b: 255 150 110;
+  --glow-primary: 255 74 28;
+  --glow-secondary: 255 150 110;
+  --card-bg: #0b0706;
+  --glow-color: hsl(16deg 100% 72% / 100%);
+  --glow-color-60: hsl(16deg 100% 72% / 60%);
+  --glow-color-50: hsl(16deg 100% 72% / 50%);
+  --glow-color-40: hsl(16deg 100% 72% / 40%);
+  --glow-color-30: hsl(16deg 100% 72% / 30%);
+  --glow-color-20: hsl(16deg 100% 72% / 20%);
+  --glow-color-10: hsl(16deg 100% 72% / 10%);
+  --gradient-one: radial-gradient(at 80% 55%, #ff4a1c 0, transparent 50%);
+  --gradient-two: radial-gradient(at 69% 34%, #ff8a5c 0, transparent 50%);
+  --gradient-three: radial-gradient(at 8% 6%, #ffb38a 0, transparent 50%);
+  --gradient-four: radial-gradient(at 41% 38%, #ff4a1c 0, transparent 50%);
+  --gradient-five: radial-gradient(at 86% 85%, #e0301a 0, transparent 50%);
+  --gradient-six: radial-gradient(at 82% 18%, #ffb38a 0, transparent 50%);
+  --gradient-seven: radial-gradient(at 51% 4%, #ff8a5c 0, transparent 50%);
+  --gradient-base: linear-gradient(#ff4a1c 0 100%);
+  border-color: rgba(255, 150, 110, .16);
+  background:
+    radial-gradient(circle at 10% 2%, rgba(255, 74, 28, .1), transparent 38%),
+    radial-gradient(circle at 100% 100%, rgba(255, 150, 110, .05), transparent 44%),
+    linear-gradient(145deg, #0e0907, #0b0706 62%);
+}
+.view-home .home-works .case-entry.case-entry:hover {
+  border-color: rgba(255, 110, 70, .34);
+  background:
+    radial-gradient(circle at 10% 2%, rgba(255, 74, 28, .16), transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(255, 150, 110, .08), transparent 46%),
+    linear-gradient(145deg, #110a08, #0b0706 64%);
+}
+.view-home .home-works .case-entry .entry-icon.entry-icon {
+  border-color: rgba(255, 110, 70, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 18px rgba(255, 74, 28, .05);
+  background: radial-gradient(circle at 28% 20%, rgba(255, 150, 110, .16), transparent 48%), linear-gradient(145deg, rgba(255, 255, 255, .05), rgba(255, 74, 28, .03));
+}
+.view-home .home-works .case-entry .entry-icon.entry-icon::after { background: #ff6a40; box-shadow: 0 0 9px rgba(255, 74, 28, .72); }
+.view-home .home-works .case-entry .entry-main small { color: #a8948d; }
+.view-home .home-works .case-entry > p { color: #b3a29c; }
+.view-home .home-works .entry-own::before { background: #ff6a40; box-shadow: 0 0 8px rgba(255, 74, 28, .7); }
+.view-home .home-works a.case-entry:focus-visible { outline-color: rgba(255, 74, 28, .72); }
+
+/* ---------- 04 Contact ---------- */
+.view-home .home-contact { background: radial-gradient(ellipse 60% 55% at 30% 105%, rgba(255, 74, 28, .16), transparent 70%), linear-gradient(180deg, #030202, #050303 220px); }
+.view-home .contact-atmosphere::before { border-color: rgba(255, 110, 70, .16); }
+.view-home .contact-atmosphere::after { background: rgba(255, 74, 28, .12); }
+.view-home .contact-display { color: #fbf3ef; }
+.view-home .contact-note, .view-home .contact-label small, .view-home .contact-action, .view-home .contact-colophon a { color: #bba9a2; }
+.view-home .contact-link, .view-home .contact-label { color: #f3e6e0; }
+.view-home .contact-link:hover { color: #ff6a40; }
+.view-home .contact-link:active { color: #e0401a; }
+.view-home .contact-link:focus-visible { outline-color: #ff6a40; }
+
+/* ---------- shared header + cursor glow while on home ---------- */
+body[data-route="home"] .site-header { border-bottom-color: rgba(255, 200, 180, .1); background: linear-gradient(180deg, rgba(5, 3, 3, .92), rgba(5, 3, 3, .6), transparent); }
+body[data-route="home"] .header-status { color: #85726b; }
+body[data-route="home"] .cursor-glow { background: radial-gradient(circle, rgba(255, 90, 40, .08), transparent 68%); }
+
+/* contact: vermilion full stop echoes the cover's "找到了。" */
+.view-home .contact-display .hc-period { color: #ff4a1c; font-weight: inherit; text-shadow: 0 0 36px rgba(255, 74, 28, .55); }
+body[data-route="home"] .release-footer { background: #000; color: #8f7b74; border-top: 1px solid rgba(255, 200, 180, .08); }
+body[data-route="home"] { background: #000; }
+body[data-route="home"] .release-footer > p:first-child { color: #e4d3cc; }
+
+/* card edge: vermilion top-left -> amber bottom-right */
+.view-home .home-works .case-entry.case-entry {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 10% 2%, rgba(255, 74, 28, .11), transparent 38%) padding-box,
+    radial-gradient(circle at 100% 100%, rgba(255, 170, 60, .07), transparent 42%) padding-box,
+    linear-gradient(145deg, #0e0907, #0b0706 62%, #0b0706) padding-box,
+    linear-gradient(135deg, rgba(255, 110, 70, .42), rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, .06) 60%, rgba(255, 190, 90, .34)) border-box;
+}
+.view-home .home-works .case-entry.case-entry:hover {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 10% 2%, rgba(255, 74, 28, .17), transparent 40%) padding-box,
+    radial-gradient(circle at 100% 100%, rgba(255, 170, 60, .12), transparent 46%) padding-box,
+    linear-gradient(145deg, #110a08, #0b0706 64%, #0b0706) padding-box,
+    linear-gradient(135deg, rgba(255, 110, 70, .7), rgba(255, 255, 255, .08) 45%, rgba(255, 255, 255, .08) 60%, rgba(255, 190, 90, .6)) border-box;
+}
+
+/* ---- one-colour system: black + white + vermilion→amber glow fields ---- */
+/* career: a large warm field rising behind the timeline */
+.view-home .home-career { background:
+  radial-gradient(ellipse 55% 60% at 88% 8%, rgba(255, 74, 28, .22), transparent 70%),
+  radial-gradient(ellipse 40% 45% at 100% 0%, rgba(255, 176, 64, .14), transparent 70%), #000; }
+.view-home .career-v16 .career-timeline::before { background: linear-gradient(180deg, #ffb040 0%, rgba(255, 74, 28, .8) 30%, rgba(255, 74, 28, .3) 70%, rgba(255, 74, 28, .04) 100%); }
+/* works: amber haze in the title area, vermilion pool lower left */
+.view-home .home-works { background:
+  radial-gradient(ellipse 50% 40% at 90% 6%, rgba(255, 176, 64, .14), transparent 70%),
+  radial-gradient(ellipse 60% 50% at 0% 70%, rgba(255, 74, 28, .12), transparent 70%), #050303; }
+/* contact: full warm gradient field (black -> vermilion -> amber), white type on top */
+.view-home .home-contact { background:
+  radial-gradient(ellipse 90% 70% at 50% 120%, #ffb347 0%, #ff6a1f 32%, #c42a0c 58%, rgba(60, 10, 4, .6) 78%, transparent 100%),
+  linear-gradient(180deg, #000 0%, #050202 45%, #1a0603 100%); }
+.view-home .contact-atmosphere { display: none; }
+.view-home .contact-display, .view-home .contact-link, .view-home .contact-label { color: #fff; }
+.view-home .contact-note, .view-home .contact-label small, .view-home .contact-action, .view-home .contact-colophon, .view-home .contact-colophon a { color: rgba(255, 240, 230, .78); }
+.view-home .contact-display .hc-period { color: #fff; text-shadow: none; }
+.view-home .contact-link:hover { color: #1a0603; }
+.view-home .contact-colophon { border-top-color: rgba(255, 240, 230, .25); }
+body[data-route="home"] .release-footer { background: #ffb347; color: rgba(40, 10, 4, .75); border-top: 0; }
+body[data-route="home"] .release-footer > p:first-child { color: #2a0a04; }
+body[data-route="home"] .release-footer a, body[data-route="home"] .release-footer span { color: rgba(42, 10, 4, .82); }
+
+/* contact + footer = one black field with an ember glow rising from the very bottom (no separate footer block, no cards) */
+.view-home { background: transparent; }
+body[data-route="home"] {
+  background:
+    radial-gradient(ellipse 80% 520px at 50% 100%, rgba(255, 96, 28, .85) 0%, rgba(255, 66, 18, .5) 30%, rgba(170, 30, 6, .2) 60%, transparent 82%) no-repeat,
+    radial-gradient(ellipse 38% 240px at 60% 100%, rgba(255, 180, 70, .55), transparent 70%) no-repeat,
+    #000;
+  background-attachment: scroll;
+  background-position: bottom center, bottom center, 0 0;
+}
+.view-home .home-contact { background: transparent; }
+.view-home .contact-display, .view-home .contact-link, .view-home .contact-label { color: #fff; }
+.view-home .contact-note, .view-home .contact-label small, .view-home .contact-action, .view-home .contact-colophon, .view-home .contact-colophon a { color: rgba(255, 236, 226, .68); }
+.view-home .contact-link:hover { color: #ff8a5c; }
+.view-home .contact-colophon { border-top-color: rgba(255, 220, 200, .14); }
+body[data-route="home"] .release-footer { background: transparent; border-top: 0; color: rgba(255, 236, 226, .6); }
+body[data-route="home"] .release-footer > p:first-child { color: rgba(255, 244, 236, .9); }
+body[data-route="home"] .release-footer a, body[data-route="home"] .release-footer span { color: rgba(255, 236, 226, .72); }
+
+@media (max-width: 900px) {
+  body[data-route="home"] .site-header { background: rgba(6, 3, 3, .5); border-bottom-color: rgba(255, 200, 180, .1); }
+}
