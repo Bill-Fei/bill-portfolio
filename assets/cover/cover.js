@@ -209,7 +209,25 @@
     const base = parseFloat(getComputedStyle(en).marginLeft) || 0;
     if (maxX > r.left - 12) en.style.marginLeft = Math.ceil(base + maxX + 12 - r.left) + 'px';
   };
-  const set = () => { clearArrow(); const top = inner.closest('.hc-answer').getBoundingClientRect().top;
+  // Aim the hand-drawn arrow at the name: start under the "。" ring, a gentle arc, tip ~1/3 of a character right of "王鹏飞".
+  const svg = inner.querySelector('.hc-scribble');
+  const headPath = inner.querySelector('.hc-scribble-head');
+  const nameEl = inner.querySelector('.hc-name');
+  const aimArrow = () => {
+    if (!svg || !line || !headPath || !nameEl || !svg.getScreenCTM) return;
+    const m = svg.getScreenCTM(); if (!m || !m.a) return;
+    const rg = document.createRange(); rg.selectNodeContents(nameEl);
+    const nr = rg.getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(nameEl).fontSize) || 40;
+    const ex = (nr.right + fs * .34 - m.e) / m.a;            // tip, in the arrow's own (viewBox) units
+    const ey = ((nr.top + nr.bottom) / 2 + fs * .04 - m.f) / m.d;
+    const sx = 97, sy = 3;
+    const r = v => Math.round(v * 10) / 10;
+    // flatter than the original: smaller bulge to the right, lands almost horizontally on the name
+    line.setAttribute('d', `M${sx} ${sy} C ${r(sx + 9)} ${r(sy + (ey - sy) * .5)}, ${r(ex + (sx - ex) * .62)} ${r(ey + 3)}, ${r(ex)} ${r(ey)}`);
+    headPath.setAttribute('d', `M${r(ex + 14)} ${r(ey - 10)} C ${r(ex + 9)} ${r(ey - 6)}, ${r(ex + 4)} ${r(ey - 3)}, ${r(ex)} ${r(ey)} C ${r(ex + 5)} ${r(ey + 3)}, ${r(ex + 10)} ${r(ey + 7)}, ${r(ex + 14)} ${r(ey + 12)}`);
+  };
+  const set = () => { aimArrow(); clearArrow(); const top = inner.closest('.hc-answer').getBoundingClientRect().top;
     const act = inner.querySelector('.home-actions');
     const bottom = Math.max(inner.getBoundingClientRect().bottom, act ? act.getBoundingClientRect().bottom : 0);
     hc.style.setProperty('--hc-ah', Math.ceil(bottom - top) + 'px'); };
