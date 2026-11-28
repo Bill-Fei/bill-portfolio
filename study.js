@@ -2864,12 +2864,6 @@ const syncHistoryRoute = () => {
 window.addEventListener('popstate', syncHistoryRoute);
 window.addEventListener('hashchange', syncHistoryRoute);
 window.addEventListener('pageshow', syncHistoryRoute);
-document.querySelector('.skip-content')?.addEventListener('click', (event) => {
-  event.preventDefault();
-  const main = document.querySelector('#app');
-  main.setAttribute('tabindex', '-1');
-  main.focus({ preventScroll: true });
-});
 document.addEventListener('visibilitychange', () => {
   const hero = document.querySelector('.legion-cover-media video');
   if (document.hidden) document.querySelectorAll('video').forEach((video) => video.pause());
