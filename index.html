@@ -221,6 +221,98 @@
   <script defer src="assets/ai-call/walkie-demo.js?v=381"></script>
   <script defer src="assets/ai-call/modes-demo.js?v=381"></script>
   <script defer src="assets/cover/cover.js?v=368-1128b"></script>
+  <style id="ai-walkie-timeline">
+    .walkie-story {
+      --walkie-mark: #efb48c;
+      --industry-mark: #85d6b3;
+      margin-top: calc(clamp(88px, 8vw, 128px) - 33px);
+    }
+    .walkie-intro { display: flex; align-items: center; min-height: 44px; }
+    .walkie-intro .ai-label { color: var(--muted); }
+    #walkie-dates a:hover { color: var(--text); }
+    .walkie-story :focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+    #walkie-heading {
+      margin: 6px 0 0;
+      color: #c6cdd7;
+      font-size: clamp(20px, 1.7vw, 26px);
+      line-height: 1.5;
+      font-weight: 500;
+      letter-spacing: -.03em;
+      text-wrap: balance;
+    }
+    #walkie-heading strong { color: var(--text); font-weight: 600; }
+    .walkie-story .walkie-subtitle {
+      margin: 12px 0 0;
+      font-size: clamp(15px, 1.1vw, 18px);
+      line-height: 1.7;
+      color: var(--muted);
+      text-wrap: balance;
+    }
+    .walkie-subtitle strong { color: var(--text); font-weight: 500; }
+    #walkie-dates {
+      margin: 40px 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr .92fr 1.32fr auto;
+    }
+    #walkie-dates li { position: relative; }
+    #walkie-dates li:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 29px;
+      left: 11px;
+      width: calc(100% - 16px);
+      height: 1px;
+      background: var(--line);
+    }
+    #walkie-dates a {
+      position: relative;
+      display: grid;
+      width: fit-content;
+      justify-items: start;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #d5dbe4;
+    }
+    #walkie-dates time { font: 400 13px/16px var(--mono); color: var(--muted); }
+    #walkie-dates a::before {
+      content: '';
+      grid-row: 2;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--walkie-mark);
+    }
+    #walkie-dates .walkie-start time { color: var(--walkie-mark); font-weight: 500; }
+    #walkie-dates .walkie-start a { color: var(--text); font-weight: 600; }
+    #walkie-dates .walkie-start a::before { outline: 1px solid #efb48c99; outline-offset: 3px; }
+    #walkie-dates .industry a { color: var(--muted); }
+    #walkie-dates .industry a > span { font-weight: 700; }
+    #walkie-dates .industry time { color: var(--industry-mark); }
+    #walkie-dates .industry .brand { color: #fff; }
+    #walkie-dates .industry a::before { background: transparent; outline: 1px solid var(--industry-mark); }
+    #walkie-dates a:hover span, #walkie-dates a:focus-visible span { text-decoration: underline; text-underline-offset: 4px; }
+    .case-ai-call .walkie-story + .case-evidence {
+      margin-top: calc(clamp(64px, 5.5vw, 88px) + clamp(48px, 4vw, 64px) - 34px);
+      border-top: 0;
+      padding-top: 0;
+    }
+    @media (max-width: 760px) {
+      .walkie-story { margin-top: 31px; }
+      #walkie-heading { font-size: clamp(17px, 5vw, 21px); }
+      #walkie-heading strong { display: block; }
+      #walkie-dates { margin-top: 26px; grid-template-columns: auto; }
+      #walkie-dates li:not(:last-child)::before { top: 30px; left: 6px; width: 1px; height: calc(100% - 16px); }
+      #walkie-dates a { width: 100%; grid-template-columns: 12px 57px 1fr; align-items: center; gap: 14px; min-height: 44px; }
+      #walkie-dates a::before { grid-row: 1; grid-column: 1; justify-self: center; }
+      .case-ai-call .walkie-story + .case-evidence { margin-top: 54px; }
+    }
+    @media (max-width: 420px) {
+      .walkie-subtitle strong { display: block; }
+    }
+  </style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="ac-grad" gradientUnits="userSpaceOnUse" x1="2.575" y1="0" x2="23.635" y2="0"><stop offset="0" stop-color="#08C29E"/><stop offset="1" stop-color="#2B87EB"/></linearGradient></defs><symbol id="ac-glyph" viewBox="2.575 3.775 21.06 14.85"><g fill="none" stroke="url(#ac-grad)" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.05" d="M3.6 9.1h4.5l5.5 8.5h4"/><path stroke-width="2.05" d="M13.1 9.1h4.5"/><path stroke-width="1.31" d="M19.4 6.6a4.2 4.2 0 0 1 0 5"/><path stroke-width="1.31" d="M21.6 4.8a7.4 7.4 0 0 1 0 8.6"/></g></symbol><symbol id="ac-glyph-line" viewBox="2.575 3.775 21.06 14.85"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.95"><path d="M3.6 9.1h4.5l5.5 8.5h4"/><path d="M13.1 9.1h4.5"/><path d="M19.4 6.6a4.2 4.2 0 0 1 0 5"/><path d="M21.6 4.8a7.4 7.4 0 0 1 0 8.6"/></g></symbol></svg>
@@ -1313,6 +1405,20 @@
           <h2 class="case-title">和 AI 说话，<br /><em>像和同事说话一样顺。</em></h2>
           <p class="case-dek">我每天和好几个 AI 一起工作，跟它们说话却只能打字，电脑上的小事也要点来点去。AI 对讲机让我直接开口：点一下右 ⌘ 说一句话，它替我查天气、开文件夹、翻邮件、放音乐；按住右 ⌥ 把口语整理成书面语，填进任何一个输入框。从发现问题、交互与视觉，到用 AI 写出 Mac App、网页版和官网，都由我一个人完成。</p>
           <div class="agent-island-links case-hero-links"><a class="button button-primary" href="https://bill-fei.github.io/ai-call/" target="_blank" rel="noreferrer">产品官网 <b>↗</b></a><a class="button button-quiet" href="https://bill-fei.github.io/ai-call/call/" target="_blank" rel="noreferrer">在线体验网页版 <b>↗</b></a></div>
+          <section class="walkie-story" aria-labelledby="walkie-heading">
+            <div class="walkie-intro">
+              <span class="ai-label">AI WALKIE / <time datetime="2026">2026</time></span>
+            </div>
+            <h3 id="walkie-heading">在 OpenAI 发布 Skydive 之前，<wbr><strong>我已经做出了自己的答案。</strong></h3>
+            <p class="walkie-subtitle"><strong>我的 Mac AI 对讲机，</strong>从语音问答到一句话操控电脑。</p>
+            <ol id="walkie-dates" aria-label="2026 年 AI 对讲机项目记录与行业参照">
+              <li class="walkie-start"><a href="https://github.com/Bill-Fei/bill-portfolio/commit/2ffd6896405da49b7e0a330b92102addfd6b5bed" target="_blank" rel="noopener noreferrer"><time datetime="2026-11-04">11.04</time><span>Mac AI 对讲机案例上线</span></a></li>
+              <li><a href="https://github.com/Bill-Fei/bill-portfolio/commit/04f0ecb475ee6263914403df976568c5df211da9" target="_blank" rel="noopener noreferrer"><time datetime="2026-11-26">11.26</time><span>展示语音操控 Mac</span></a></li>
+              <li><a href="https://github.com/Bill-Fei/ai-call/commit/285016810" target="_blank" rel="noopener noreferrer"><time datetime="2026-12-01">12.01</time><span>产品官网上线</span></a></li>
+              <li class="industry"><a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer"><time datetime="2026-12-14">12.14</time><span>同期 · <span class="brand">OpenAI</span> 发布 Skydive</span></a></li>
+              <li><a href="https://github.com/Bill-Fei/ai-intercom/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer"><time datetime="2026-12-16">12.16</time><span>开源预览版发布</span></a></li>
+            </ol>
+          </section>
           <div class="case-evidence" aria-label="AI 对讲机项目概览">
             <div class="case-evidence-grid">
               <div class="case-evidence-item"><span class="case-evidence-label">CHALLENGE</span><strong>一按即说，最高效。</strong><p>开口就说，说完接着干活；录音在本机识别，不出设备。</p></div>
