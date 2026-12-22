@@ -36,7 +36,7 @@
   <script>
     (() => {
       const requested = location.hash.slice(1).split('/')[0];
-      document.documentElement.dataset.initialView = ['case-workflow', 'case-lucent', 'case-paradigm', 'case-legion', 'case-agent-island', 'case-ai-call', 'case-aui', 'archive'].includes(requested) ? requested : 'home';
+      document.documentElement.dataset.initialView = ['case-workflow', 'case-lucent', 'case-paradigm', 'case-legion', 'case-agent-island', 'case-ai-call', 'case-studio-flow', 'case-aui', 'archive'].includes(requested) ? requested : 'home';
       window.styleFallbackTimer = window.setTimeout(() => {
         const sheet = document.getElementById('main-styles');
         if (sheet && !document.documentElement.classList.contains('styles-ready')) sheet.media = 'print';
@@ -52,6 +52,7 @@
     html:not(.app-ready)[data-initial-view="case-legion"] [data-view="case-legion"],
     html:not(.app-ready)[data-initial-view="case-agent-island"] [data-view="case-agent-island"],
     html:not(.app-ready)[data-initial-view="case-ai-call"] [data-view="case-ai-call"],
+    html:not(.app-ready)[data-initial-view="case-studio-flow"] [data-view="case-studio-flow"],
     html:not(.app-ready)[data-initial-view="case-aui"] [data-view="case-aui"],
     html:not(.app-ready)[data-initial-view="archive"] [data-view="archive"] { display: block !important; }
     html:not(.app-ready) .reveal:not(.case-topbar) { opacity: 1 !important; transform: none !important; filter: none !important; }
@@ -62,6 +63,7 @@
   <link rel="stylesheet" href="release.css?v=361" />
   <link rel="stylesheet" href="assets/agent-island-v2/island.css?v=361" />
   <link rel="stylesheet" href="assets/ai-call/ai-call.css?v=381" />
+  <link rel="stylesheet" href="assets/studio-flow/studio-flow.css?v=15" />
   <link rel="stylesheet" href="assets/lucent/lucent.css?v=14" />
   <link rel="stylesheet" href="assets/lucent/home.css?v=6" />
   <link rel="preload" as="image" href="assets/cover/hand.webp" />
@@ -83,7 +85,7 @@
       var TRACK_URL = ENDPOINT + '/track';
       var SESSION_KEY = 'bill_analytics_session';
       var session, visitor, visit, visitSequence = 0, timer = null, stopped = false, started = false;
-      var pages = ['home', 'case-workflow', 'case-paradigm', 'case-legion', 'case-agent-island', 'case-ai-call', 'case-lucent', 'case-aui', 'archive'];
+      var pages = ['home', 'case-workflow', 'case-paradigm', 'case-legion', 'case-agent-island', 'case-ai-call', 'case-studio-flow', 'case-lucent', 'case-aui', 'archive'];
       var documentId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now();
       var listeners = [];
       function pageName() {
@@ -216,10 +218,11 @@
       if (document.readyState === 'loading') on(document, 'DOMContentLoaded', start); else start();
     })();
   </script>
-  <script defer src="study.js?v=365-1107a"></script>
+  <script defer src="study.js?v=369-sfa4"></script>
   <script defer src="assets/agent-island-v2/island.js?v=361"></script>
   <script defer src="assets/ai-call/walkie-demo.js?v=381"></script>
   <script defer src="assets/ai-call/modes-demo.js?v=381"></script>
+  <script defer src="assets/studio-flow/studio-flow.js?v=7"></script>
   <script defer src="assets/cover/cover.js?v=368-1128b"></script>
   <style id="ai-walkie-timeline">
     .walkie-story {
@@ -315,7 +318,7 @@
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="ac-grad" gradientUnits="userSpaceOnUse" x1="2.575" y1="0" x2="23.635" y2="0"><stop offset="0" stop-color="#08C29E"/><stop offset="1" stop-color="#2B87EB"/></linearGradient></defs><symbol id="ac-glyph" viewBox="2.575 3.775 21.06 14.85"><g fill="none" stroke="url(#ac-grad)" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.05" d="M3.6 9.1h4.5l5.5 8.5h4"/><path stroke-width="2.05" d="M13.1 9.1h4.5"/><path stroke-width="1.31" d="M19.4 6.6a4.2 4.2 0 0 1 0 5"/><path stroke-width="1.31" d="M21.6 4.8a7.4 7.4 0 0 1 0 8.6"/></g></symbol><symbol id="ac-glyph-line" viewBox="2.575 3.775 21.06 14.85"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.95"><path d="M3.6 9.1h4.5l5.5 8.5h4"/><path d="M13.1 9.1h4.5"/><path d="M19.4 6.6a4.2 4.2 0 0 1 0 5"/><path d="M21.6 4.8a7.4 7.4 0 0 1 0 8.6"/></g></symbol></svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="ac-grad" gradientUnits="userSpaceOnUse" x1="2.575" y1="0" x2="23.635" y2="0"><stop offset="0" stop-color="#08C29E"/><stop offset="1" stop-color="#2B87EB"/></linearGradient></defs><symbol id="ac-glyph" viewBox="2.575 3.775 21.06 14.85"><g fill="none" stroke="url(#ac-grad)" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.05" d="M3.6 9.1h4.5l5.5 8.5h4"/><path stroke-width="2.05" d="M13.1 9.1h4.5"/><path stroke-width="1.31" d="M19.4 6.6a4.2 4.2 0 0 1 0 5"/><path stroke-width="1.31" d="M21.6 4.8a7.4 7.4 0 0 1 0 8.6"/></g></symbol><symbol id="ac-glyph-line" viewBox="2.575 3.775 21.06 14.85"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.95"><path d="M3.6 9.1h4.5l5.5 8.5h4"/><path d="M13.1 9.1h4.5"/><path d="M19.4 6.6a4.2 4.2 0 0 1 0 5"/><path d="M21.6 4.8a7.4 7.4 0 0 1 0 8.6"/></g></symbol><symbol id="sf-glyph-line" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="4.8" rx="2.4"/><rect x="4.5" y="15.2" width="15" height="4.8" rx="2.4"/><path d="M6.8 8.3 17.2 15.7"/></g></symbol></svg>
   <noscript><style>.view{display:block!important}.reveal{opacity:1!important;transform:none!important;filter:none!important}.warp-text-fallback{opacity:1!important;visibility:visible!important}</style><p class="noscript-notice">当前浏览器未启用 JavaScript，以下显示静态作品内容；启用后可使用案例导航、图片放大与演示交互。</p></noscript>
   <div class="ambient-grain" aria-hidden="true"></div>
   <div class="cursor-glow" aria-hidden="true"></div>
@@ -350,7 +353,7 @@
         <div class="hc-inner">
           <p class="hc-think hc-mono hc-step"><span class="hc-dot"></span><span data-hc-think>AI · 正在检索 10 年经历</span><span class="hc-bar"><i></i></span></p>
           <h1 class="hc-found hc-step" aria-label="找到了：王鹏飞，AI Native 体验设计师">找到了<b class="hc-dot">。<svg class="hc-scribble" viewBox="0 0 120 90" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hc-scribble-line" pathLength="1" d="M97 3 C 113 17, 108 44, 84 57 C 66 67, 42 69, 17 62"/><path class="hc-scribble-head" pathLength="1" d="M31 52 C 25 56, 20 59, 16 62 C 21 65, 26 69, 31 74"/></svg></b><small>Found.</small></h1>
-          <div class="hc-who hc-step"><strong class="hc-name">王鹏飞</strong><span>BILL WANG · AI Native 体验设计师</span><em>10+ 年体验设计 · 6 个 AI 案例 · 11 项专利</em></div>
+          <div class="hc-who hc-step"><strong class="hc-name">王鹏飞</strong><span>BILL WANG · AI Native 体验设计师</span><em>10+ 年体验设计 · 7 个 AI 案例 · 11 项专利</em></div>
           <p class="hc-desc hc-step">设计 AI 如何进入用户环境、如何与人协作，以及如何在产品系统中可靠运行。</p>
           <div class="home-actions hc-step"><a class="button button-primary" href="#index"><span class="case-glow" aria-hidden="true"></span><span>浏览精选作品 <small>VIEW SELECTED WORKS</small></span><b>↓</b></a><a class="button button-quiet" href="#career"><span class="case-glow" aria-hidden="true"></span>了解我的经历 <b>→</b></a></div>
         </div>
@@ -429,13 +432,13 @@
               <h2 class="page-title">精选案例</h2>
               <span class="index-title-en" aria-hidden="true">PROJECT<br />INDEX</span>
             </div>
-            <p class="page-subtitle">从 AI 如何进入系统，到 AI 如何生成界面，再到复杂产品体验的系统重构与独立产品实践。六个案例，呈现我如何把复杂能力转化为可落地、可演进的产品系统。</p>
+            <p class="page-subtitle">从 AI 如何进入系统，到 AI 如何生成界面，再到复杂产品体验的系统重构与独立产品实践。七个案例，呈现我如何把复杂能力转化为可落地、可演进的产品系统。</p>
           </div>
           <div class="index-signature" aria-hidden="true">
             <span>AI NATIVE</span>
-            <b>06</b>
+            <b>07</b>
             <i></i>
-            <small>METHOD<br />GEN UI<br />GAMING<br />OPEN SOURCE<br />VOICE AI</small>
+            <small>METHOD<br />GEN UI<br />GAMING<br />OPEN SOURCE<br />VOICE AI<br />FIGMA AGENT</small>
           </div>
           <p class="micro-copy"><i></i><span>选择一个案例开始</span><b>从 AI presence 到 AI-generated UI，再到系统重构</b></p>
         </div>
@@ -446,6 +449,7 @@
           <a class="case-entry case-agent reveal" href="#case-agent-island" data-case="agent-island"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 11.5h18a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z"/><path d="M10 11.5V8.8A2.8 2.8 0 0 1 12.8 6h6.4A2.8 2.8 0 0 1 22 8.8v2.7M11 17h.1M16 17h.1M21 17h.1M13 21h6"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">04</strong><div class="entry-main"><small>AGENT ISLAND / 独立产品 · macOS · 已开源发布</small><h3>Agent 灵动岛</h3></div><span class="home-role-note">ROLE · 独立完成：设计 + 用 AI 开发</span><span class="home-role-note">交互、视觉、原生 App、官网与宣传片，从想法到发布。</span><span class="home-role-note home-key-note">核心判断 · 让 AI 安静地干活，需要我时才开口。</span><p>把多个 AI Agent 的状态收进 Mac 刘海，等你批准时才展开。</p><span class="entry-visual aiv-demo" data-ai-demo="panel" data-ai-float aria-hidden="true"></span><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-voice reveal" href="#case-ai-call" data-case="ai-call"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon entry-icon-glyph" aria-hidden="true"><svg viewBox="0 0 21.06 14.85" aria-hidden="true"><use href="#ac-glyph-line"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">05</strong><div class="entry-main"><small>AI WALKIE / 独立产品 · macOS · 每天在用</small><h3>AI 对讲机</h3></div><span class="home-role-note">ROLE · 独立完成：设计 + 用 AI 开发</span><span class="home-role-note home-key-note">核心判断 · 说一句话，它直接替你动手。</span><span class="entry-visual wk-demo" aria-hidden="true" data-wk-demo></span><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-slate reveal" href="#case-legion" data-case="legion"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9.5 10.5h13a5 5 0 0 1 4.8 3.6l2 7a4 4 0 0 1-6.6 4l-2.5-2.2h-8.4l-2.5 2.2a4 4 0 0 1-6.6-4l2-7a5 5 0 0 1 4.8-3.6Z"/><path d="M10 15v5M7.5 17.5h5M21.5 16h.1M24 19h.1"/></svg></span><strong class="entry-number">03</strong><div class="entry-main"><small>LEGION ZONE / GAMING EXPERIENCE · 客户项目</small><h3>联想 Legion Zone 体验系统重构</h3></div><span class="home-role-note">ROLE · 体验设计负责人 / 核心设计者</span><span class="home-role-note">负责游戏中心重构、信息架构、视觉语言与交互节奏。</span><span class="home-role-note home-key-note">核心判断 · 用清晰的信息层级承接复杂的游戏内容与商业目标。</span><p>完整呈现 Legion Zone 从设计推导到最终结果的系统重构。</p><span class="entry-link">查看案例 <b>→</b></span></a>
+          <a class="case-entry case-sfa reveal" href="#case-studio-flow" data-case="studio-flow"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon entry-icon-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sf-glyph-line"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">06</strong><div class="entry-main"><small>STUDIO FLOW AGENT / 独立产品 · FIGMA 插件</small><h3>Studio Flow Agent</h3></div><span class="home-role-note">ROLE · 独立完成：产品定义 + 设计标准 + AI 开发</span><span class="home-role-note home-key-note">核心判断 · AI 动手改真图层，最后决定权留给人。</span><p>把组件库、业务红线与个人品味接进 Figma，生成原生可编辑页面并自动校验。</p><span class="entry-visual sfd-stage" data-sf-home-demo data-phase="result" aria-hidden="true"><span class="sfd-plugin"><span class="sfd-bar"><span class="sfd-bar-dots"><i></i><i></i><i></i></span><span class="sfd-pill" data-sfd-mode>复用组件库</span></span><span class="sfd-plugin-body"><span class="sfd-step-label">01 需求 Prompt</span><span class="sfd-prompt"><span data-sfd-prompt>西湖清晨漫步 2 小时，生成沿湖路线卡</span><span class="sfd-caret"></span></span><span class="sfd-checks"><span class="on" data-sfd-check><i></i>读组件库与规范</span><span class="on" data-sfd-check><i></i>Auto Layout 拼装</span><span class="on" data-sfd-check><i></i>截图自审通过</span></span></span></span><span class="sfd-flow-arrow sfd-arrow-1" aria-hidden="true">→</span><span class="sfd-pair"><span class="sfd-wire"><span class="sfd-bar"><span>02 结构</span><span class="sfd-dim">390×844</span></span><span class="sfd-wire-body" data-sfd-tree><span class="sfd-slot on" data-sfd-slot><span>◇ 导航栏</span><small>复用</small></span><span class="sfd-group on" data-sfd-slot><span class="sfd-group-head"><span>▾ 回答气泡</span><small>Auto</small></span><span class="sfd-sub on" data-sfd-slot><span>文案引导</span><small>文本</small></span><span class="sfd-sub is-media on" data-sfd-slot><span>地图示意</span><small>图</small></span><span class="sfd-sub on" data-sfd-slot><span>行程 · 3行</span><small>变体</small></span></span><span class="sfd-slot on" data-sfd-slot><span>◇ 快捷能力</span><small>横滑</small></span><span class="sfd-slot on" data-sfd-slot><span>◇ 语音输入</span><small>组件</small></span></span></span><span class="sfd-flow-arrow sfd-arrow-2" aria-hidden="true">→</span><span class="sfd-phone"><span class="sfd-wait" aria-hidden="true"><span class="sfd-wait-dot"></span><span>等待结构</span></span><span class="sfd-loading" aria-hidden="true"><span class="sfd-skel sfd-skel-bar"></span><span class="sfd-skel sfd-skel-card"></span><span class="sfd-skel sfd-skel-line"></span><span class="sfd-skel sfd-skel-line is-short"></span><span class="sfd-load-tag"><span class="sfd-spin"></span><span>渲染画板中…</span></span></span><img data-sfd-img src="assets/studio-flow/thumb-westlake.webp" alt="" width="360" height="882" decoding="async" /></span></span></span><span class="entry-link">查看案例 <b>→</b></span></a>
         </div>
       </div>
     </section>
@@ -510,7 +514,7 @@
       <div class="page-wrap case-wrap">
         <div class="case-topbar reveal" aria-hidden="true" inert>
           <a href="#index" class="back-link">← 返回目录</a>
-          <span class="case-current-label">01 / 06 · AUI EXPERIENCE DESIGN</span>
+          <span class="case-current-label">01 / 07 · AUI EXPERIENCE DESIGN</span>
           <span>FIGMA 05 — 14</span>
         </div>
 
@@ -730,7 +734,7 @@
       <div class="page-wrap gen-case-nav-wrap">
         <div class="case-topbar reveal" aria-hidden="true" inert>
           <a href="#index" class="back-link">← 返回目录</a>
-          <span class="case-current-label">03 / 06 · 生成式 UI / AGENT-TO-UI</span>
+          <span class="case-current-label">03 / 07 · 生成式 UI / AGENT-TO-UI</span>
           <span>STREAMING / DECLARATIVE / NATIVE</span>
         </div>
       </div>
@@ -1016,7 +1020,7 @@
       <div class="page-wrap legion-case-nav-wrap">
         <div class="case-topbar reveal" aria-hidden="true" inert>
           <a href="#index" class="back-link">← 返回目录</a>
-          <span class="case-current-label">06 / 06 · LEGION ZONE</span>
+          <span class="case-current-label">07 / 07 · LEGION ZONE</span>
           <span>PC / PHONE + 8 SECTIONS</span>
         </div>
       </div>
@@ -1259,7 +1263,7 @@
       <div class="page-wrap case-wrap">
         <div class="case-topbar reveal" aria-hidden="true" inert>
           <a href="#index" class="back-link">← 返回目录</a>
-          <span class="case-current-label">04 / 06 · AGENT ISLAND</span>
+          <span class="case-current-label">04 / 07 · AGENT ISLAND</span>
           <span>INDEPENDENT PRODUCT · macOS</span>
         </div>
 
@@ -1396,7 +1400,7 @@
       <div class="page-wrap case-wrap">
         <div class="case-topbar reveal" aria-hidden="true" inert>
           <a href="#index" class="back-link">← 返回目录</a>
-          <span class="case-current-label">05 / 06 · AI WALKIE</span>
+          <span class="case-current-label">05 / 07 · AI WALKIE</span>
           <span>INDEPENDENT PRODUCT · macOS</span>
         </div>
 
@@ -1521,11 +1525,295 @@
     </section>
 
 
+    <section class="view case-view case-scroll case-agent-island case-studio-flow" data-view="case-studio-flow" data-case-theme="sfa" data-case-start="01-origin">
+      <div class="page-wrap case-wrap">
+        <div class="case-topbar reveal" aria-hidden="true" inert>
+          <a href="#index" class="back-link">← 返回目录</a>
+          <span class="case-current-label">06 / 07 · STUDIO FLOW AGENT</span>
+          <span>INDEPENDENT PRODUCT · FIGMA</span>
+        </div>
+
+        <div class="case-hero reveal">
+          <p class="eyebrow accent-sfa">STUDIO FLOW AGENT / 独立产品 · Figma 插件</p>
+          <h2 class="case-title">在 Figma 里，<br /><em>像设计师一样工作。</em></h2>
+          <p class="case-dek">AI 很擅长出漂亮的效果图，却很难走进团队真正的工作流——图层散乱、不复用组件库、换个文件就忘规矩。Studio Flow Agent 直接住在 Figma 里：读取多项目组件库、业务红线与个人品味，先拆流程再画原生可编辑图层，交稿前自己截图复核，每一步都支持一键撤回。</p>
+          <div class="agent-island-links case-hero-links">
+            <button type="button" class="button button-primary" data-sf-scroll="studio-flow-film">观看产品宣传片 <b>↓</b></button>
+            <button type="button" class="button button-quiet" data-sf-scroll="sf-03-architecture">查看运转全景 <b>↓</b></button>
+          </div>
+          <div class="case-evidence" aria-label="Studio Flow Agent 项目概览">
+            <div class="case-evidence-grid">
+              <div class="case-evidence-item"><span class="case-evidence-label">CHALLENGE</span><strong>AI 会画图，却画不进设计系统。</strong><p>概念图好看，但图层改不动、不认母组件、也不懂业务边界，设计师最后还得重画一遍。</p></div>
+              <div class="case-evidence-item"><span class="case-evidence-label">MY ROLE</span><strong>一个人定义产品、标准与验收。</strong><p>从痛点定义、组件标准和设计原则，到指挥 AI 完成 Figma 插件、跨文件本地中台、盲测集与宣传片。</p></div>
+              <div class="case-evidence-item"><span class="case-evidence-label">OUTCOME</span><strong>已落地，每天用于真实设计项目。</strong><p>打通跨文件组件库、四层设计判断与真实画布校验，同时隔离维护天禧phone 与 Legion Zone 多个项目。</p></div>
+            </div>
+            <div class="ai-numbers ai-numbers-hero">
+              <div><strong>173</strong><span>跨文件纳管的真实组件（2 个项目隔离）</span></div>
+              <div><strong>83.3%</strong><span>盲测首稿可用率（原基线 16.7%）</span></div>
+              <div><strong>52</strong><span>已接入的个人设计原则与否决红线</span></div>
+              <div><strong>144</strong><span>自动化单元测试全通 + 31 组真机断言</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sf-stage reveal">
+          <figure class="ai-film" id="studio-flow-film">
+            <video controls playsinline preload="none" data-media-poster="assets/studio-flow/film-poster-v5.jpg" aria-label="Studio Flow Agent 最新版产品宣传片，53 秒，有声音" width="1920" height="1080"><source data-media-src="assets/studio-flow/promo-shotcraft-v5.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
+          </figure>
+          <p class="ai-film-caption"><span>产品宣传片 · v5 · 53 秒 · 1080p · 有声音</span><span>片内已区分 SONIC 功能演绎与 Figma 插件实录</span></p>
+        </div>
+
+        <div class="case-layout agent-island-layout">
+          <div class="case-body case-scroll-body" data-case-body="studio-flow">
+
+            <article class="chapter-panel scroll-chapter agent-story-panel" id="sf-01-origin" data-chapter="01-origin" data-scroll-chapter="01-origin">
+              <header class="agent-story-heading reveal"><p class="chapter-kicker">01 / 起点</p><h3>AI 画得越快，<br /><em>设计师返工越累。</em></h3><p>早期的做法是把规范写成一长段提示词，让模型直接生成页面。结果很明显：只要不看参照页和真实画板，模型就会凭想象拼出一堆散装矩形、遗漏页面内容，甚至把设置页也塞满无关按钮。</p></header>
+              <ul class="ai-pains reveal">
+                <li><span class="ai-label">01 · DETACHED</span><b>好看，但改不动</b><span>生成的是静态图或散装图层，没有母组件引用，也无法随文案自适应伸缩。</span></li>
+                <li><span class="ai-label">02 · BLIND</span><b>换个文件就忘规矩</b><span>组件库、字阶与业务文档散落在不同 Figma 文件，每次开口都要重新交代一遍。</span></li>
+                <li><span class="ai-label">03 · FAKE PASS</span><b>自报完成，一查全错</b><span>文本遮挡、底栏溢出、开关错位，模型却说“已按规范完成”，查错成本全留给人。</span></li>
+              </ul>
+            </article>
+
+            <article class="chapter-panel scroll-chapter agent-story-panel" id="sf-02-workflow" data-chapter="02-workflow" data-scroll-chapter="02-workflow">
+              <header class="agent-story-heading reveal"><p class="chapter-kicker">02 / 决策一 · 真实产出展示</p><h3>同一套设计系统，<br /><em>能落地规范，也能探索创意。</em></h3><p>下面 8 张页面全部由 Studio Flow Agent 根据真实需求生成：天禧首页不依赖组件库、按创意发散产出 3 套方向；AI 修图与多轮对话则严格根据组件库生成，兼顾创意探索与规范落地。点击任意页面可放大查看细节。</p></header>
+              <div class="sf-workflow reveal" data-sf-tabs>
+                <div class="sf-tabs" role="tablist" aria-label="真实产出页面切换">
+                  <button type="button" role="tab" id="sft-home" data-sf-tab="home" aria-selected="true" aria-controls="sfp-home" tabindex="0">天禧首页 · 创意</button>
+                  <button type="button" role="tab" id="sft-retouch" data-sf-tab="retouch" aria-selected="false" aria-controls="sfp-retouch" tabindex="-1">AI 修图 · 组件库</button>
+                  <button type="button" role="tab" id="sft-chat" data-sf-tab="chat" aria-selected="false" aria-controls="sfp-chat" tabindex="-1">多轮对话 · 组件库</button>
+                </div>
+                <div class="sf-workbench">
+                  <div class="sf-panel" role="tabpanel" id="sfp-home" aria-labelledby="sft-home" data-sf-panel="home">
+                    <div class="sf-panel-header">
+                      <div class="sf-panel-header-copy">
+                        <span class="ai-label">01 · HOME · FREE EXPLORATION</span>
+                        <h4>不依赖组件库，自由发散 3 套首页创意方向。</h4>
+                        <p>解绑旧组件库限制后，AI 不再只会换配色，而是围绕内容形态重组构图、层次、材质与操作重心。</p>
+                      </div>
+                      <span class="sf-panel-meta">不套组件库 · 创意发散 · 点击放大</span>
+                    </div>
+                    <div class="sf-gallery-3">
+                      <figure class="sf-phone-card">
+                        <div class="sf-phone-frame">
+                          <img data-media-src="assets/studio-flow/work-home-glass.png" data-lightbox-src="assets/studio-flow/work-home-glass.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向一：不依赖组件库的创意发散，叠层毛玻璃卡片与引导对话入口" width="720" height="1764" loading="lazy" decoding="async" />
+                        </div>
+                        <figcaption><b>方向一 · 毛玻璃叠卡</b><span>创意发散 · 多模态叠卡与场景引导</span></figcaption>
+                      </figure>
+                      <figure class="sf-phone-card">
+                        <div class="sf-phone-frame">
+                          <img data-media-src="assets/studio-flow/work-home-mesh.png" data-lightbox-src="assets/studio-flow/work-home-mesh.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向二：不依赖组件库的创意发散，四宫格弥散点阵仪表盘卡片" width="720" height="1764" loading="lazy" decoding="async" />
+                        </div>
+                        <figcaption><b>方向二 · 弥散仪表盘</b><span>创意发散 · 四宫格主动信息卡与点阵数字</span></figcaption>
+                      </figure>
+                      <figure class="sf-phone-card">
+                        <div class="sf-phone-frame">
+                          <img data-media-src="assets/studio-flow/work-home-spatial.png" data-lightbox-src="assets/studio-flow/work-home-spatial.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向三：不依赖组件库的创意发散，实景大卡与连续对话记忆列表" width="724" height="1764" loading="lazy" decoding="async" />
+                        </div>
+                        <figcaption><b>方向三 · 景深空间卡</b><span>创意发散 · 实景主卡与「接着聊聊」记忆区</span></figcaption>
+                      </figure>
+                    </div>
+                  </div>
+                  <div class="sf-panel" role="tabpanel" id="sfp-retouch" aria-labelledby="sft-retouch" data-sf-panel="retouch" hidden>
+                    <div class="sf-panel-header">
+                      <div class="sf-panel-header-copy">
+                        <span class="ai-label">02 · AI RETOUCH · COMPONENT LIBRARY</span>
+                        <h4>严格根据组件库生成，同需求产出 2 种布局。</h4>
+                        <p>顶部导航、模板卡片、按钮、提示条与底部流光输入栏全部调用现有组件库规范，在同一套资产下分别生成双列瀑布流与居中轮播两版方案。</p>
+                      </div>
+                      <span class="sf-panel-meta">根据组件库生成 · 点击任意图放大</span>
+                    </div>
+                    <div class="sf-gallery-2">
+                      <figure class="sf-phone-card">
+                        <div class="sf-phone-frame">
+                          <img data-media-src="assets/studio-flow/work-retouch-grid.png?v=2" data-lightbox-src="assets/studio-flow/work-retouch-grid.png?v=2" data-lightbox-group="studio-flow" alt="AI 修图灵感页方案一（根据组件库生成）：双列瀑布流浏览多款胶片与水彩模板" width="720" height="1764" loading="lazy" decoding="async" />
+                        </div>
+                        <figcaption><b>方案一 · 双列瀑布流</b><span>组件库生成 · 高信息密度，方便一眼扫选模板</span></figcaption>
+                      </figure>
+                      <figure class="sf-phone-card">
+                        <div class="sf-phone-frame">
+                          <img data-media-src="assets/studio-flow/work-retouch-carousel.png?v=2" data-lightbox-src="assets/studio-flow/work-retouch-carousel.png?v=2" data-lightbox-group="studio-flow" alt="AI 修图灵感页方案二（根据组件库生成）：居中大卡轮播与左右露边预览" width="720" height="1764" loading="lazy" decoding="async" />
+                        </div>
+                        <figcaption><b>方案二 · 居中大卡轮播</b><span>组件库生成 · 放大质感与光影细节，适合沉浸挑选</span></figcaption>
+                      </figure>
+                    </div>
+                  </div>
+                  <div class="sf-panel" role="tabpanel" id="sfp-chat" aria-labelledby="sft-chat" data-sf-panel="chat" hidden>
+                    <div class="sf-panel-header">
+                      <div class="sf-panel-header-copy">
+                        <span class="ai-label">03 · MULTI-TURN CHAT · COMPONENT LIBRARY</span>
+                        <h4>按天禧组件规范，精准落地 3 类多轮对话。</h4>
+                        <p>顶栏、问答气泡、结构化卡片、快捷胶囊与底部输入栏全部贴合既有组件库规范；分别覆盖景点推荐、沿湖路线规划与会议纪要待办，均为真实业务内容。</p>
+                      </div>
+                      <span class="sf-panel-meta">根据组件库生成 · 点击任意图放大</span>
+                    </div>
+                    <div class="sf-gallery-3">
+                      <figure class="sf-phone-card">
+                        <div class="sf-phone-frame">
+                          <img data-media-src="assets/studio-flow/work-chat-walk.png" data-lightbox-src="assets/studio-flow/work-chat-walk.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：杭州茅家埠散步推荐与实景图文卡片" width="720" height="1764" loading="lazy" decoding="async" />
+                        </div>
+                        <figcaption><b>场景一 · 实景图文推荐</b><span>杭州茅家埠散步 · 支持自然追问闭环</span></figcaption>
+                      </figure>
+                      <figure class="sf-phone-card">
+                        <div class="sf-phone-frame">
+                          <img data-media-src="assets/studio-flow/work-chat-westlake.png" data-lightbox-src="assets/studio-flow/work-chat-westlake.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：西湖晨间漫步路线规划卡片，含断桥到西泠桥示意地图与时间节点" width="720" height="1764" loading="lazy" decoding="async" />
+                        </div>
+                        <figcaption><b>场景二 · 西湖出发路线</b><span>断桥 → 白堤 → 西泠桥 · 地图与时间节点</span></figcaption>
+                      </figure>
+                      <figure class="sf-phone-card">
+                        <div class="sf-phone-frame">
+                          <img data-media-src="assets/studio-flow/work-chat-minutes.png" data-lightbox-src="assets/studio-flow/work-chat-minutes.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：产品周会纪要卡片，含会议决议与带负责人的待办事项" width="720" height="1764" loading="lazy" decoding="async" />
+                        </div>
+                        <figcaption><b>场景三 · 会议纪要</b><span>产品周会决议 · 负责人与截止时间清单</span></figcaption>
+                      </figure>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="chapter-panel scroll-chapter agent-story-panel" id="sf-03-architecture" data-chapter="03-architecture" data-scroll-chapter="03-architecture">
+              <header class="agent-story-heading reveal"><p class="chapter-kicker">03 / 决策二 · 全局视角与闭环</p><h3>五层流转、四道回流，<br /><em>把业务红线与设计判断接进画布。</em></h3><p>单文件插件换个 Figma 文件就会失忆。现在这套深色 Harness 架构已补齐最新产品策略：从离线解析 PRD 文档提炼《业务简报》、冲突质询拦截与多屏流程规划，到个人品味否决清单直通视觉硬审与无损回滚。悬停或点击节点即可查看每一层的流向。</p></header>
+              <figure class="sf-figure reveal">
+                <div class="sf-harness-frame">
+                  <iframe src="assets/studio-flow/harness.html?v=4" title="Studio Flow Agent Harness 一页纸交互架构图（含 PRD 与视觉热力 A/B 预筛）" loading="lazy"></iframe>
+                  <img class="sf-harness-poster" data-media-src="assets/studio-flow/harness-poster.png?v=4" data-lightbox-src="assets/studio-flow/harness-poster.png?v=4" data-lightbox-group="studio-flow" alt="Studio Flow Agent Harness 一页纸：五层流转、四道回流（含 PRD 策略与视觉热力 A/B 预筛）" width="1600" height="1000" loading="lazy" decoding="async" />
+                </div>
+                <figcaption>
+                  <span>2026-12-21 最新交互架构图 · 悬停或点击 16 个节点，查看 PRD 策略、视觉热力 A/B 预筛与 4 道回流（移动端点击放大）</span>
+                  <span class="sf-harness-actions"><a href="assets/studio-flow/harness.html?v=4" target="_blank" rel="noopener noreferrer">全屏打开交互图 ↗</a></span>
+                </figcaption>
+              </figure>
+              <div class="ai-rules reveal">
+                <div><span class="ai-label">01 · PRD 与策略</span><b>先读业务文档再画图</b><span>离线解析 PDF / DOCX / MD 提炼业务红线与核心人群；需求撞红线先拦截并给三条出口。</span></div>
+                <div><span class="ai-label">02 · 流程规划</span><b>开放需求先对页面地图</b><span>模糊需求先出 01–06 屏结构与关键选择题，确认后再横向排布并绑定真实原型连线。</span></div>
+                <div><span class="ai-label">03 · 双层门禁</span><b>先查结构再审品味</b><span>机械校验查重叠、裁切与连线回执；看图复核直通个人否决清单，严禁丢图盲审假通过。</span></div>
+                <div><span class="ai-label">04 · 越用越懂</span><b>纠偏沉淀为长期规则</b><span>对话成品附「合我品味 / 不对味」轻反馈；长期信号先出确认草稿，人拍板后才入库。</span></div>
+              </div>
+            </article>
+
+            <article class="chapter-panel scroll-chapter agent-story-panel" id="sf-04-decisions" data-chapter="04-decisions" data-scroll-chapter="04-decisions">
+              <header class="agent-story-heading reveal"><p class="chapter-kicker">04 / 决策三 · 职责与克制</p><h3>哪些交给 AI，<br /><em>哪些必须留给人。</em></h3><p>一个驻留在画布里的工具，最容易犯的错是越界——悄悄覆盖旧组件、改坏原稿、把个人猜测写成定论。我把职责划死：AI 负责拆解、拼装和自检；人负责方向、取舍和所有不可逆的决定。</p></header>
+              <div class="ai-ledger sf-ledger reveal">
+                <div class="is-yes"><h4>AI 主动承担</h4><ul><li>读取项目规范、组件库与颜色 / 字体 / 间距变量</li><li>规划多屏横向排布，并绑定可点击原型连线</li><li>校验重叠、裁切与字体漂移，定点精修瑕疵</li><li>在空白处新建画板，连续迭代保留上一版时间线</li></ul></div>
+                <div class="is-human"><h4>必须由人拍板</h4><ul><li>模糊需求拆几屏、关键业务路径怎么选</li><li>违背 PRD 红线的方案是否破例执行</li><li>同名组件冲突：原地更新、复用还是改名</li><li>新记忆与否决规则先出草稿，确认后才入库</li></ul></div>
+              </div>
+              <div class="ai-rules reveal">
+                <div><span class="ai-label">01 · 分类克制</span><b>彻底去掉「全部组件」</b><span>概括性总览容易被误当成管理分类。项目列表只保留真实项目 + 置底「未归类」，删除项目绝不连带删组件。</span></div>
+                <div><span class="ai-label">02 · 光效克制</span><b>输入时不让边框一直转</b><span>首页与对话页统一输入框状态机：未聚焦悬停时流光旋转，光标输入时切为静态高亮，发送后自动失焦安静下来。</span></div>
+                <div><span class="ai-label">03 · 诚实定位</span><b>找不到母件就直说</b><span>遇到外部团队库组件，绝不误跳到当前文件的同名件，而是明确提示来源并引导回原文件编辑。</span></div>
+                <div><span class="ai-label">04 · 可逆试错</span><b>每一步都支持无损撤回</b><span>对话生成、组件入库、变体合并、规范体检全部自带独立回执与一键撤回，放手尝试没有心理负担。</span></div>
+              </div>
+            </article>
+
+            <article class="chapter-panel scroll-chapter agent-story-panel" id="sf-05-eval" data-chapter="05-eval" data-scroll-chapter="05-eval">
+              <header class="agent-story-heading reveal"><p class="chapter-kicker">05 / 决策四 · 真实盲测</p><h3>单页调好不算过，<br /><em>没见过的题才算数。</em></h3><p>用两组共 12 道未见过的真实 Figma 题检验泛化能力，补上「交稿前严禁丢图盲审」硬护栏。</p></header>
+              <div class="sf-metrics-strip reveal" aria-label="12 道真实盲测关键结果">
+                <div class="sf-metric">
+                  <span class="ai-label">首稿可用率</span>
+                  <div class="sf-metric-val"><small>16.7% →</small><strong>83.3%</strong></div>
+                  <p>10 / 12 题首稿通过</p>
+                </div>
+                <div class="sf-metric">
+                  <span class="ai-label">7 维均分（满分 35）</span>
+                  <div class="sf-metric-val"><small>23.67 →</small><strong>31.67</strong></div>
+                  <p>新 6 题实测，原 6 题 31.33</p>
+                </div>
+                <div class="sf-metric">
+                  <span class="ai-label">无关底栏残留</span>
+                  <div class="sf-metric-val"><small>3 / 6 →</small><strong>0 / 12</strong></div>
+                  <p>设置与播客页彻底清空</p>
+                </div>
+                <div class="sf-metric">
+                  <span class="ai-label">复核丢图盲审</span>
+                  <div class="sf-metric-val"><small>2 / 6 →</small><strong>0 / 12</strong></div>
+                  <p>精修后强制重截复核</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="chapter-panel scroll-chapter agent-story-panel" id="sf-06-ab" data-chapter="06-ab" data-scroll-chapter="06-ab">
+              <header class="agent-story-heading reveal"><p class="chapter-kicker">06 / 决策五 · 视觉热力与 A/B 预筛</p><h3>两版风格拿不准，<br /><em>先用注意力热力给结论。</em></h3><p>画完两个方向后，评审常常卡在主观喜好。选中画板即可跑本地视觉显著性模型预测首屏 3–5 秒注意力分布，再用干净原图做无偏见复评，直接给出推荐方案与 P1 改动建议。</p></header>
+              <div class="sf-workflow reveal" data-sf-tabs>
+                <div class="sf-tabs" role="tablist" aria-label="视觉热力与 A/B 评审切换">
+                  <button type="button" role="tab" id="sft-ab-heat" data-sf-tab="ab-heat" aria-selected="true" aria-controls="sfp-ab-heat" tabindex="0">热力图 A/B 对比</button>
+                  <button type="button" role="tab" id="sft-ab-report" data-sf-tab="ab-report" aria-selected="false" aria-controls="sfp-ab-report" tabindex="-1">完整评审报告</button>
+                </div>
+                <div class="sf-workbench">
+                  <div class="sf-panel" role="tabpanel" id="sfp-ab-heat" aria-labelledby="sft-ab-heat" data-sf-panel="ab-heat">
+                    <div class="sf-panel-header">
+                      <div class="sf-panel-header-copy">
+                        <span class="ai-label">A/B PRE-FLIGHT · LOCAL TRANSALNET + VISION</span>
+                        <h4>推荐方案 B：场景任务与操作入口更紧密。</h4>
+                        <p>两版清晰度均为 92 分，但方案 B 高关注热区更集中（2.8% vs 2.5%）。同时标出上线前优先调整项：放大底部语音按钮权重、压低右下角高饱和卡片抢镜。</p>
+                      </div>
+                      <span class="sf-panel-meta">预测首屏 3–5 秒注意力 · 不替代线上实验</span>
+                    </div>
+                    <div class="sf-ab-compare">
+                      <div class="sf-gallery-2 sf-ab-phones">
+                        <figure class="sf-phone-card">
+                          <div class="sf-phone-frame">
+                            <img data-media-src="assets/studio-flow/work-ab-heat-a.png" data-lightbox-src="assets/studio-flow/work-ab-heat-a.png" data-lightbox-group="studio-flow-ab" alt="方案 A 视觉注意力热力图：首焦集中在酒紫唱片袋封面，占比 29.8%" width="720" height="1764" loading="lazy" decoding="async" />
+                          </div>
+                          <figcaption><b>方案 A · 可编辑唱片袋 v17</b><span>92 分 · 热区 2.5% · 首焦封面 29.8%</span></figcaption>
+                        </figure>
+                        <figure class="sf-phone-card is-winner">
+                          <div class="sf-phone-frame">
+                            <img data-media-src="assets/studio-flow/work-ab-heat-b.png" data-lightbox-src="assets/studio-flow/work-ab-heat-b.png" data-lightbox-group="studio-flow-ab" alt="方案 B 视觉注意力热力图：首焦集中在厦门天气卡片，占比 29.5%，推荐胜出" width="720" height="1764" loading="lazy" decoding="async" />
+                          </div>
+                          <figcaption><b>方案 B · 晨光视图四格 v8 <em>推荐</em></b><span>92 分 · 热区 2.8% · 首焦天气 29.5%</span></figcaption>
+                        </figure>
+                      </div>
+                      <aside class="sf-ab-summary" aria-label="A/B 预筛机制要点">
+                        <span class="ai-label">HOW IT CHECKS</span>
+                        <ol class="sf-ab-steps">
+                          <li><b>本地推理，零泄露</b><span>TranSalNet (ONNX) 在本机预测热力图，并按真实 Figma 节点拆解注意力占比。</span></li>
+                          <li><b>原图复评，防确认偏见</b><span>把干净无遮挡的原图交给视觉模型评估，避免它被热力颜色牵着编理由。</span></li>
+                          <li><b>结论直达改稿闭环</b><span>热力图与海报一键贴回画板旁，P1 建议可直接回填输入框触发原地精修。</span></li>
+                        </ol>
+                      </aside>
+                    </div>
+                  </div>
+                  <div class="sf-panel" role="tabpanel" id="sfp-ab-report" aria-labelledby="sft-ab-report" data-sf-panel="ab-report" hidden>
+                    <div class="sf-panel-header">
+                      <div class="sf-panel-header-copy">
+                        <span class="ai-label">EXPORTED REPORT · CONCLUSION FIRST</span>
+                        <h4>一键导出评审海报，逐条列清亮点与 P1 建议。</h4>
+                        <p>结论先行展示双版得分、热区对比与综合建议，下方逐项拆解每个元素抢焦或对比度偏弱的原因，并直接给出改动方向。</p>
+                      </div>
+                      <span class="sf-panel-meta">真实插件导出 · 点击海报放大查看</span>
+                    </div>
+                    <figure class="sf-report-wrap">
+                      <div class="sf-figure-frame">
+                        <img data-media-src="assets/studio-flow/work-ab-report.jpg" data-lightbox-src="assets/studio-flow/work-ab-report.jpg" data-lightbox-group="studio-flow-ab" alt="StudioFlow 视觉热力评审报告导出海报：方案 A 可编辑唱片袋 vs 方案 B 晨光视图四格，推荐方案 B 及 5 条 P1 优化建议" width="1062" height="2000" loading="lazy" decoding="async" />
+                      </div>
+                      <figcaption>真实报告导出 · 包含双版热力图、亮点分析与 5 条 P1 优化建议（本报告仅作 A/B 预筛，不替代真实线上实验）</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="chapter-panel scroll-chapter agent-story-panel" id="sf-07-making" data-chapter="07-making" data-scroll-chapter="07-making">
+              <header class="agent-story-heading reveal"><p class="chapter-kicker">07 / 落地 · 和 AI 一起做</p><h3>把设计判断，<br /><em>变成可执行的系统。</em></h3><p>我不靠手写底层工程代码推进，而是负责把产品边界、组件标准、个人品味和验收题定义清楚，指挥 AI 协同完成 Figma 插件、本地设计中台与自动化回归，再放进日常项目里持续迭代了 110+ 个提交版本。</p></header>
+              <div class="ai-method reveal">
+                <div><span class="ai-label">01 · RULES AS CODE</span><b>先立标准，再让 AI 执行</b><p>把组件化标准、设计原则和否决清单写进本地中台。换模型或换会话接手，约束都不会松动。</p></div>
+                <div><span class="ai-label">02 · REAL CANVAS</span><b>用画板和回归测试说话</b><p>144 项单元测试与 31 组真机交互及深浅双态截图断言只是底线；还要用未见过的盲测题检验泛化能力。</p></div>
+                <div><span class="ai-label">03 · HONEST DEMO</span><b>功能演绎与软件实录分开</b><p>宣传片中段用专门设计的 SONIC 页面把能力讲透，再穿插真实 Figma 插件录屏，并直接标明各自来源。</p></div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+        <div class="case-next reveal"><span>BACK TO INDEX</span><a href="#index">返回 Selected Works →</a></div>
+      </div>
+    </section>
+
     <section class="view case-view case-scroll case-agent-island case-lucent" data-view="case-lucent" data-case-theme="lucent" data-case-start="01-why">
       <div class="page-wrap case-wrap">
         <div class="case-topbar reveal" aria-hidden="true" inert>
           <a href="#index" class="back-link">← 返回目录</a>
-          <span class="case-current-label">02 / 06 · LUCENT ENTITY</span>
+          <span class="case-current-label">02 / 07 · LUCENT ENTITY</span>
           <span>TIANXI AUI 2.0 · VISUAL UPGRADE</span>
         </div>
 

@@ -217,6 +217,9 @@ const caseChapters = {
   ],
   'ai-call': [
     ['01-origin', '01', '起点'], ['02-act', '02', '替你动手'], ['02-modes', '03', '三种用法'], ['03-tune', '04', '声音与笔记'], ['05-local', '05', '本地优先'], ['07-making', '06', '和 AI 一起做']
+  ],
+  'studio-flow': [
+    ['01-origin', '01', '起点'], ['02-workflow', '02', '真实产出'], ['03-architecture', '03', '运转全景'], ['04-decisions', '04', '职责与克制'], ['05-eval', '05', '真实盲测'], ['06-ab', '06', '热力与 A/B'], ['07-making', '07', '和 AI 一起做']
   ]
 };
 const legionChapterAliases = { '02': '01', '08': '07', '09': '07', '10': '11', '13': '12' };
@@ -538,7 +541,7 @@ function setRoute() {
   lastRoutedHash = location.hash;
   const target = views.find((view) => view.dataset.view === route) || views[0];
   target.querySelectorAll('.reveal').forEach(node => node.classList.add('is-visible'));
-  document.title = route.startsWith('case-') ? `${target.dataset.caseTheme === 'blue' ? 'Tianxi AUI 1.0 Experience Design' : target.dataset.caseTheme === 'purple' ? 'Tianxi Generative UI' : target.dataset.caseTheme === 'legion' ? 'Legion Zone Gaming Experience' : target.dataset.caseTheme === 'agent' ? 'Agent Island · macOS AI HUD' : target.dataset.caseTheme === 'voice' ? 'Claude Walkie · Hold a key, talk to Claude' : target.dataset.caseTheme === 'lucent' ? 'Lucent Entity · Tianxi AUI 2.0 Visual Upgrade' : 'Tianxi AUI'} · Bill Wang` : 'Bill Wang · AI Native Experience Design';
+  document.title = route.startsWith('case-') ? `${target.dataset.caseTheme === 'blue' ? 'Tianxi AUI 1.0 Experience Design' : target.dataset.caseTheme === 'purple' ? 'Tianxi Generative UI' : target.dataset.caseTheme === 'legion' ? 'Legion Zone Gaming Experience' : target.dataset.caseTheme === 'agent' ? 'Agent Island · macOS AI HUD' : target.dataset.caseTheme === 'voice' ? 'AI Walkie · Talk to AI like a colleague' : target.dataset.caseTheme === 'sfa' ? 'Studio Flow Agent · Native Figma Design Agent' : target.dataset.caseTheme === 'lucent' ? 'Lucent Entity · Tianxi AUI 2.0 Visual Upgrade' : 'Tianxi AUI'} · Bill Wang` : 'Bill Wang · AI Native Experience Design';
   views.forEach((view) => view.classList.toggle('is-active', view === target));
   views.forEach((view) => view.classList.remove('route-entering'));
   if (isRouteTransition) target.classList.add('route-entering');
@@ -1374,7 +1377,7 @@ function wireInteractiveStates() {
     if (mode) { activateWithin(mode.closest('.device-mode-grid'), mode); const out = document.querySelector('#mode-output'); if (out) out.textContent = modeDetails[mode.dataset.deviceMode]; return; }
     const supplementButton = event.target.closest('.legion-supplement-zoom');
     if (supplementButton) { openLightbox(supplementButton.querySelector('img')); return; }
-    const image = event.target.closest('.lu-slide img, .chapter-image img, .aui-figma-frame img, .proof-image img, .large-proof img, .presence-visual img, .about-focus img, .legion-figure img, .mobile-system-slide-board, .gen-component-translation-stage img, .gen-component-library-stage img, .gen-implementation-output img');
+    const image = event.target.closest('.lu-slide img, .chapter-image img, .aui-figma-frame img, .proof-image img, .large-proof img, .presence-visual img, .about-focus img, .legion-figure img, .mobile-system-slide-board, .gen-component-translation-stage img, .gen-component-library-stage img, .gen-implementation-output img, .sf-figure-frame img, .sf-phone-frame img, .sf-harness-poster');
     if (image) openLightbox(image);
   });
 }

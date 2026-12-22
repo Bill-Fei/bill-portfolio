@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Flow Agent · Harness 一页纸</title>
+<style>
+  :root{
+    --bg:#05070c;
+    --fg:#f2f5fb;
+    --fg2:#a7b0c3;
+    --muted:#5f6a80;
+    --line:rgba(255,255,255,.09);
+    --c-in:#6cb8ff;
+    --c-brain:#45d6b8;
+    --c-core:#9098ff;
+    --c-qa:#f7b65e;
+    --c-out:#4cd795;
+    --c-undo:#f27a8a;
+    --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased}
+  body{
+    position:relative;
+    background:
+      radial-gradient(1200px 640px at 12% -6%, rgba(108,184,255,.075), transparent 62%),
+      radial-gradient(980px 620px at 88% 106%, rgba(76,215,149,.06), transparent 62%),
+      radial-gradient(760px 520px at 56% 48%, rgba(144,152,255,.05), transparent 70%),
+      var(--bg);
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1.3px);
+    background-size:28px 28px;
+    -webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 50%, #000 30%, transparent 100%);
+    mask-image:radial-gradient(ellipse 80% 75% at 50% 50%, #000 30%, transparent 100%);
+  }
+  #glow{position:fixed;width:720px;height:720px;left:0;top:0;margin:-360px 0 0 -360px;pointer-events:none;z-index:1;
+    background:radial-gradient(circle, rgba(150,180,255,.075) 0%, rgba(150,180,255,.03) 30%, transparent 62%);
+    mix-blend-mode:screen;opacity:0;transition:opacity .6s ease;will-change:transform}
+  body.pointer-on #glow{opacity:1}
+
+  .app{position:fixed;inset:0;display:flex;z-index:5}
+  .area{position:relative;flex:1;min-width:0;overflow:hidden}
+
+  /* ---------- header ---------- */
+  .hud{position:absolute;left:0;top:0;z-index:30;padding:24px 30px;pointer-events:none}
+  .brand{display:flex;align-items:flex-start;gap:11px}
+  .brand-txt{display:flex;flex-direction:column;gap:4px}
+  .brand-row{display:flex;align-items:center;gap:8px}
+  .brand .name{font-size:14px;font-weight:650;letter-spacing:.2px;color:#eef2fa}
+  .brand .slash{color:#3a4458;font-size:13px;margin:0 2px}
+  .brand .sub{font-size:12.5px;color:#7c879d;letter-spacing:.4px}
+  .brand-tag{font-size:11.5px;color:#69748b;letter-spacing:.35px}
+
+  .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;font-size:12.5px;color:#6d7890;letter-spacing:.4px;white-space:nowrap;transition:opacity .5s ease;pointer-events:none}
+  .hint b{color:#aab4c8;font-weight:500}
+  .hint.dim{opacity:.5}
+
+  /* ---------- stage ---------- */
+  .stage{position:absolute;left:50%;top:50%;width:1320px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%}
+  .ghost{position:absolute;transform:translate(-50%,-50%);font-size:200px;font-weight:800;letter-spacing:-6px;color:rgba(255,255,255,.022);line-height:1;pointer-events:none;user-select:none;transition:opacity .4s ease}
+  body.has-focus .ghost{opacity:.45}
+  .cap{position:absolute;transform:translateX(-50%);top:56px;display:flex;align-items:center;gap:8px;white-space:nowrap;pointer-events:none;font-size:13px;letter-spacing:.8px;color:#b3bdd0;transition:opacity .35s ease}
+  .cap b{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:1.2px;color:var(--c)}
+  .cap i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+  body.has-focus .cap{opacity:.45}
+
+  #wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+
+  .wire{transition:opacity .35s ease}
+  .wire .bloom{opacity:.26;transition:opacity .35s ease}
+  .wire .base{opacity:.42;transition:opacity .35s ease}
+  .wire .flow{fill:none;stroke-width:2.1;stroke-linecap:round;animation:flow var(--dur,2.6s) linear infinite;animation-delay:var(--delay,0s);opacity:.95;transition:stroke-width .35s ease}
+  @keyframes flow{to{stroke-dashoffset:calc(var(--period,36) * -1)}}
+  body.has-focus .wire{opacity:.30}
+  body.has-focus .wire.rel{opacity:1}
+  .wire.rel .bloom{opacity:.68}
+  .wire.rel .base{opacity:.95}
+  .wire.rel .flow{stroke-width:2.9}
+
+  /* edge flow labels (shown on hover for related edges) */
+  .elabel{position:absolute;transform:translate(-50%,-50%) scale(.94);display:flex;align-items:center;gap:5px;padding:3px 9px 3px 7px;border-radius:9px;background:rgba(6,9,16,.92);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:#eef2fb;font-size:11.5px;letter-spacing:.3px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .28s ease,transform .28s cubic-bezier(.2,.75,.2,1);z-index:6;box-shadow:0 6px 18px -8px rgba(0,0,0,.8),0 0 18px -8px color-mix(in srgb,var(--c) 70%,transparent)}
+  .elabel i{font-style:normal;color:var(--c);font-weight:700;font-size:12px;line-height:1}
+  .elabel.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  .node{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border:0;background:none;cursor:pointer;border-radius:50%;padding:0;color:inherit;font:inherit;outline:none;transition:opacity .35s ease;z-index:8}
+  .node .core{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px rgba(5,7,12,.9),0 0 14px 2px var(--c),0 0 34px 4px color-mix(in srgb,var(--c) 45%,transparent);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
+  .node .ring{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;border:1px solid var(--c);opacity:0;animation:ping 3.6s cubic-bezier(.2,.6,.3,1) infinite;animation-delay:var(--pd,0s)}
+  @keyframes ping{0%{transform:scale(1);opacity:.55}55%{opacity:0}100%{transform:scale(3.4);opacity:0}}
+  .node .ncard{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:212px;padding:10px 13px 11px;border-radius:14px;background:rgba(7,10,17,.8);border:1px solid rgba(255,255,255,.065);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:auto;text-align:left;opacity:.97;transition:opacity .3s ease,border-color .3s ease,background .3s ease,box-shadow .3s ease,transform .3s cubic-bezier(.2,.8,.2,1)}
+  .node .nc-t{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;letter-spacing:.2px;color:#eef2fb;line-height:1.3;white-space:nowrap}
+  .node .nc-t i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+  .node .nc-s{display:block;margin-top:5px;font-size:11.5px;line-height:1.5;color:#8f9ab0;letter-spacing:.2px;white-space:nowrap}
+
+  body.has-focus .node{opacity:.46}
+  body.has-focus .node.rel{opacity:1}
+  body.has-focus .node.rel .ncard{border-color:color-mix(in srgb,var(--c) 45%,transparent);box-shadow:0 0 28px -10px color-mix(in srgb,var(--c) 75%,transparent)}
+  body.has-focus .node.rel .nc-s{color:#b3bdd1}
+  .node.on{opacity:1 !important}
+  .node.on .core{transform:scale(1.55)}
+  .node.on .ncard{border-color:color-mix(in srgb,var(--c) 75%,transparent);background:rgba(10,14,24,.92);transform:translateX(-50%) translateY(-1px) scale(1.035);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent),0 14px 34px -14px rgba(0,0,0,.8),0 0 40px -10px color-mix(in srgb,var(--c) 85%,transparent)}
+  .node:hover .ncard{border-color:rgba(255,255,255,.18)}
+  .node.on:hover .ncard{border-color:color-mix(in srgb,var(--c) 85%,transparent)}
+  .node:focus-visible .core{outline:2px solid #fff;outline-offset:4px}
+
+  .loop-lbl{position:absolute;transform:translate(-50%,-50%);font-size:11.5px;letter-spacing:.4px;white-space:nowrap;opacity:.62;transition:opacity .35s ease;pointer-events:none;padding:4px 11px;border-radius:20px;background:rgba(8,11,18,.84);border:1px solid rgba(255,255,255,.07);color:#cdd5e5;backdrop-filter:blur(8px);z-index:6}
+  body.has-focus .loop-lbl{opacity:.3}
+  body.has-focus .loop-lbl.on{opacity:1;border-color:color-mix(in srgb,var(--c) 50%,transparent)}
+
+  /* ---------- inspector ---------- */
+  .inspector{width:360px;flex:none;position:relative;z-index:30;border-left:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(11,15,25,.84),rgba(7,10,17,.9));backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);padding:26px 26px 20px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+  .inspector::-webkit-scrollbar{width:6px}
+  .inspector::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+  .ins-body{min-height:100%;display:flex;flex-direction:column}
+  .ins-body.in{animation:insIn .32s cubic-bezier(.2,.75,.2,1)}
+  @keyframes insIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+
+  .ins-top{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:1px;color:var(--c);font-weight:600}
+  .ins-top i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+  .ins-title{font-size:22px;font-weight:650;letter-spacing:.2px;color:#f5f7fc;margin-top:10px;line-height:1.25}
+  .ins-desc{font-size:13.5px;line-height:1.68;color:#aab4c8;margin-top:8px}
+  .ins-io{margin-top:16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055);padding:11px 14px;display:flex;flex-direction:column;gap:8px}
+  .io-row{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.55}
+  .io-k{flex:0 0 auto;width:21px;height:21px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 26%,transparent)}
+  .io-v{color:#dbe2f0;flex:1}
+  .ins-next{margin-top:11px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8b96ab;line-height:1.4}
+  .ins-next b{flex:none;font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--c);opacity:.92}
+
+  .ins-sec{margin-top:16px}
+  .ins-sec h4{font-size:11px;letter-spacing:1.4px;color:#6f7b93;font-weight:600;margin-bottom:8px}
+  .fl{display:flex;align-items:flex-start;gap:9px;margin-top:6px}
+  .fl-k{flex:none;width:30px;font-size:11px;color:#6f7b93;letter-spacing:.4px;padding-top:4px}
+  .fl-list{display:flex;flex-wrap:wrap;gap:6px}
+  .fl-chip{font-size:12px;line-height:1.4;padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#b9c3d6;white-space:nowrap}
+  .fl-chip b{color:#eef2fb;font-weight:600}
+  .fl-chip em{font-style:normal;color:var(--c);opacity:.9}
+
+  .ins-pts{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .ins-pts li{position:relative;padding-left:15px;font-size:13px;line-height:1.6;color:#b8c2d6}
+  .ins-pts li::before{content:"";position:absolute;left:1px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.85;box-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}
+  .ins-pts code{font-family:var(--mono);font-size:12px;color:#e6ebf6;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px;white-space:nowrap}
+  .ins-tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+  .ins-tags span{font-size:11.5px;letter-spacing:.3px;padding:3px 9px;border-radius:7px;background:color-mix(in srgb,var(--c) 11%,transparent);border:1px solid color-mix(in srgb,var(--c) 26%,transparent);color:color-mix(in srgb,var(--c) 72%,#fff 28%)}
+  .ins-foot{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.3px;color:#5a657b}
+  .ins-foot .src{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ins-foot .lock{flex:none;white-space:nowrap;font-family:var(--font);color:var(--c);opacity:0;transition:opacity .25s ease;letter-spacing:.4px}
+  .inspector.locked .ins-foot .lock{opacity:.95}
+
+  /* rest-state guide */
+  .lg{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+  .lg-row{display:flex;align-items:flex-start;gap:11px}
+  .lg-row i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--c);box-shadow:0 0 10px var(--c)}
+  .lg-row.loop i{background:none;border-top:2px dashed #8792a8;border-radius:0;width:16px;height:0;margin-top:9px;box-shadow:none;margin-right:-3px}
+  .lg-row b{display:block;font-size:13.5px;font-weight:600;color:#eef2fb;letter-spacing:.2px}
+  .lg-row span{display:block;font-size:12px;color:#8b96ab;margin-top:3px;line-height:1.5}
+  .ins-tip{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);font-size:12.5px;line-height:1.65;color:#7f8aa0}
+
+  @media (max-width:1180px){ .inspector{width:318px;padding:22px 20px 18px} }
+  html.still *{transition:none !important;animation:none !important}
+  @media (prefers-reduced-motion: reduce){
+    .wire .flow,.node .ring{animation:none}
+    .node .ring{opacity:.35}
+  }
+</style>
+</head>
+<body>
+<div id="glow"></div>
+
+<div class="app">
+  <div class="area" id="area">
+    <header class="hud">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true" style="align-self:flex-start;margin-top:1px">
+          <path d="M2 10h5.2M12.8 10H18" stroke="url(#lg1)" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="10" cy="10" r="2.6" fill="#9098ff"/>
+          <circle cx="10" cy="10" r="4.4" stroke="#9098ff" stroke-opacity=".35" stroke-width="1"/>
+          <circle cx="2.4" cy="10" r="1.6" fill="#6cb8ff"/>
+          <circle cx="17.6" cy="10" r="1.6" fill="#4cd795"/>
+          <defs><linearGradient id="lg1" x1="2" y1="10" x2="18" y2="10" gradientUnits="userSpaceOnUse"><stop stop-color="#6cb8ff"/><stop offset="1" stop-color="#4cd795"/></linearGradient></defs>
+        </svg>
+        <div class="brand-txt">
+          <div class="brand-row"><span class="name">Studio Flow Agent</span><span class="slash">/</span><span class="sub">Harness 一页纸</span></div>
+          <div class="brand-tag">2026-12-21 最新架构 · 5 层流转 · 4 道回流 · 悬停节点看进出脉络</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="stage" id="stage">
+      <svg id="wires" viewBox="0 0 1320 900" aria-hidden="true"></svg>
+      <div id="loops"></div>
+      <div id="elabels"></div>
+      <div id="nodes"></div>
+    </div>
+
+    <div class="hint" id="hint"><b>鼠标移到节点或卡片上</b>，这一层的进出脉络会亮起并标出流向</div>
+  </div>
+
+  <aside class="inspector" id="inspector">
+    <div class="ins-body" id="insBody"></div>
+  </aside>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var NS='http://www.w3.org/2000/svg';
+  var PH={
+    in:   {name:'需求输入',       color:'#6cb8ff', role:'一句话、参考图、PRD、上下文'},
+    brain:{name:'路由与设计大脑', color:'#45d6b8', role:'三档协议、五库、组件中台'},
+    core: {name:'推理与原生绘制', color:'#9098ff', role:'策略拦截、工具、原生图层'},
+    qa:   {name:'质检与 A/B 预筛', color:'#f7b65e', role:'结构、品味、热力 A/B 预筛'},
+    out:  {name:'交付与复利沉淀', color:'#4cd795', role:'版本线、高清成稿、入库反哺'}
+  };
+  var PH_ORDER=['in','brain','core','qa','out'];
+  var COL_X={in:112,brain:366,core:642,qa:890,out:1140};
+
+  var NODES=[
+    // ---- 01 需求输入
+    {id:'in1',x:112,y:245,phase:'in',short:'一句话需求',title:'一句话需求',
+     summary:'打字、语音或粘贴，把需求说清楚',
+     desc:'打字、粘贴或直接说，设计需求以自然语言进入系统。',
+     io:{in:'语音 / 文字 / 粘贴',out:'清洗后的自然语言设计指令'},
+     next:'三档模式路由 · 参考图 / 交互稿',
+     pts:[
+       'SenseVoice 本地流式听写，设计术语自动清洗',
+       '输入框光效四态状态机：悬停流光、聚焦高亮、发送即失焦、录音流光',
+       '发送后进入串行命令队列，多轮操作不会并发打架',
+       '语音说一半点发送、切页或回车，麦克风自动释放'
+     ],
+     tags:['SenseVoice 听写','四态光效','串行队列'],
+     foot:'agent-shell-ui.js · voice-ui.js'},
+    {id:'in2',x:112,y:385,phase:'in',short:'参考图 / 交互稿',title:'参考图 / 交互稿（≤4 张）',
+     summary:'4 张参考图锚点；交互稿可直出',
+     desc:'最多 4 张参考图或交互稿，按编号成为这一轮生成的视觉锚点。',
+     io:{in:'参考图 / 交互稿 / 涂抹蒙版',out:'图 1–图 4 锚点；交互稿可 0 提示词直出'},
+     next:'三档模式路由',
+     pts:[
+       '编号胶囊透传：提示词和视觉自检都按「图几」精确引用，不串图',
+       '<code>交互稿 · 套组件库</code>：结构 1:1 跟交互稿，组件和皮肤跟当前组件库',
+       '直接 ⌘V 粘贴原型图即可；也可一键「改按风格发散」保留图片切模式',
+       '局部修图用画笔涂抹蒙版，只重绘涂到的区域，原位替换 <code>imageHash</code>'
+     ],
+     tags:['最多 4 张','编号透传','涂抹蒙版'],
+     foot:'canvas-agent-runtime.js · image-agent.part.js'},
+    {id:'in4',x:112,y:525,phase:'in',short:'PRD / 业务文档',title:'PRD / 业务文档解析',
+     summary:'读 PDF / DOCX / MD，提炼红线',
+     desc:'直接投喂产品需求文档或业务简报，让 AI 先看懂业务目标、核心人群和不可触碰的红线，再动手画图。',
+     io:{in:'PDF / DOCX / DOC / MD / TXT / JSON（≤25MB）',out:'结构化《业务简报》与硬约束条款'},
+     next:'设计大脑 · 五库',
+     pts:[
+       '完全本地离线解析（<code>doc-parser.js</code>），支持粘贴原文或拖入文档',
+       '自动提取：一句话业务画像、核心人群、非目标人群、关键流程与状态',
+       '显式沉淀「业务红线与硬约束」与「本期不做 / 踩坑清单」',
+       '按项目隔离保存为 <code>businessBriefsByScope</code>，随时更新迭代'
+     ],
+     tags:['PRD 解析','业务简报','硬约束红线'],
+     foot:'server/lib/doc-parser.js · knowledge-ui.js'},
+    {id:'in3',x:112,y:665,phase:'in',short:'画布上下文 & @组件',title:'画布上下文 & @组件',
+     summary:'选区、图层树与 @ 组件，作为上下文',
+     desc:'读取你正在看的东西——选中的画板、图层、样式，以及 @ 点名的组件。',
+     io:{in:'当前选区 / 图层树 / 样式基线 / @ 组件',out:'上下文摘要 + 本轮必须用到的组件'},
+     next:'设计大脑 · 五库',
+     pts:[
+       '<code>inspect_selection</code> · <code>query_nodes</code> · <code>inspect_node</code> 只读探测，不碰画布',
+       '@ 或点 + 选中组件，强制 AI 在本次生成里必须用到它',
+       '新画板落在当前页空白处，防重叠自动排布，原稿毫发无损',
+       '跨文件组件只给定位提示，不会误删原稿'
+     ],
+     tags:['只读探测','@ 硬约束','防重叠排布'],
+     foot:'canvas-agent.part.js'},
+    // ---- 02 路由与设计大脑
+    {id:'br1',x:366,y:270,phase:'brain',short:'三档模式路由',title:'三档模式路由',
+     summary:'先定协议：守规范 / 借鉴 / 探索',
+     desc:'先决定这一轮用哪种协议画图：守规范、借鉴创新，还是彻底放飞。',
+     io:{in:'模式选择 + 需求 + 参考图',out:'执行协议与冲突裁决优先级'},
+     next:'设计推理与策略拦截',
+     pts:[
+       '<code>用组件库设计页面</code>：组件实例 + 项目规范优先',
+       '<code>借鉴参考图创新</code>：守组件库 + 吸收参考图创意，双轴自检',
+       '<code>探索新风格</code>：解绑旧组件库，参考图绝对优先，从 0 搭原生图层',
+       '模式在输入框左下角随时切换，三档各有独立的系统协议'
+     ],
+     tags:['守规范','借鉴创新','探索新风格'],
+     foot:'canvas-agent-runtime.js · 三套系统协议'},
+    {id:'br2',x:366,y:450,phase:'brain',short:'设计大脑 · 五库',title:'设计大脑 · 五库（含品味与 PRD）',
+     summary:'业务简报 · 品味 · 心法 · 基因',
+     desc:'生稿前的审美、业务红线与个人品味全部从这里按需取用，不是临场现编。',
+     io:{in:'场景 + 项目 + 需求 + PRD',out:'Top 规则 + 业务红线 + 产品基因 + 禁忌项'},
+     next:'设计推理与策略拦截',
+     pts:[
+       '<b>业务简报（PRD）</b>：按项目保存目标人群、流程、硬约束与本期不做项',
+       '<b>品味与否决清单</b>：一键导入 <code>设计原则.md</code>，偏好与否决直通硬审（52 条）',
+       '<b>标准页记忆</b>：软基准 + 草稿确认制，仅默认项在全新同类页注入',
+       '<b>设计心法库</b>：按场景精准路由 Top 2–3，拒绝无关规则串味',
+       '<b>产品基因</b>：采样核心画板提炼定位、材质与骨架，支持增量更新'
+     ],
+     tags:['PRD 简报','品味与否决','五库隔离'],
+     foot:'knowledge.json · knowledge-ui.js'},
+    {id:'br3',x:366,y:630,phase:'brain',short:'跨文件组件中台',title:'跨文件组件中台 · Design Hub',
+     summary:'组件、规范、历史跨文件互通',
+     desc:'组件、规范、历史不锁在单个 Figma 文件里——换一个文件照样认得你。',
+     io:{in:'各文件的组件库 / 规范 / 对话历史',out:'可检索的组件蓝图 + 颜色 / 字体 / 间距 Token'},
+     next:'原子画布工具链',
+     pts:[
+       '本地常驻设计中台（127.0.0.1:5282），插件运行在全局视角',
+       'Component 归属收敛为 Hub 单一真源，消除双写冲突与无效重导',
+       '组件存结构蓝图 + 预览图，空白新文件里也能 1:1 还原',
+       '颜色、字体、间距按项目隔离，切换项目不串味'
+     ],
+     tags:['单一真源','结构蓝图','按项目隔离'],
+     foot:'server/lib/design-hub.js · hub.part.js'},
+    // ---- 03 推理与原生绘制
+    {id:'co1',x:642,y:290,phase:'core',short:'推理与策略拦截',title:'设计推理 · 策略拦截 · 流程规划',
+     summary:'先查红线、拆页面地图，再动笔',
+     desc:'总设计师的大脑：先读 PRD 红线与个人原则，遇到冲突先拦住问人，开放需求先出页面地图。',
+     io:{in:'需求 + PRD 简报 + 品味红线 + 资产',out:'质询卡 / 页面地图确认卡 / 工具调用计划'},
+     next:'原子画布工具链',
+     pts:[
+       '<b>意图决策</b>：动笔前先明确场景环境、前置风险与主动裁剪项',
+       '<b>PRD 合理性质询</b>：撞上红线（如免确认扣费）先拦截，给出依据与三条出口',
+       '<b>多屏流程规划</b>：模糊需求先出 01–06 页面地图与关键选择题，确认再画',
+       '多模态前沿模型经本地网关调度，复杂流程分多轮执行'
+     ],
+     tags:['PRD 拦截','流程规划卡','意图决策'],
+     foot:'propose_design_plan · plan_design_intent'},
+    {id:'co2',x:642,y:450,phase:'core',short:'原子画布工具链',title:'原子画布工具链',
+     summary:'10 个原子工具，每批修改可撤回',
+     desc:'模型不直接碰 Figma API，只调用一组原子工具；每一步都可检查、可撤回。',
+     io:{in:'推理中枢的工具调用',out:'事务型画布修改 + 撤回账本'},
+     next:'原生图层 · Gate A 机械校验',
+     pts:[
+       '只读：<code>inspect_selection</code> · <code>query_nodes</code> · <code>inspect_node</code> · <code>search_library</code>',
+       '写入：<code>mutate_canvas</code> 一批原子 op——<code>create_node</code> / <code>set_props</code> / <code>set_auto_layout</code> / <code>copy_style</code> / <code>swap_instance</code> / <code>bind_variable</code> / <code>set_reaction</code> 等 11 种',
+       '生图：<code>generate_styled_image</code> · <code>edit_selected_image</code>；检查：<code>validate_and_screenshot</code>',
+       '另有 <code>scan_components</code> · <code>encapsulate_components</code> 负责组件封装',
+       '每批修改记入撤回账本，一键无损回滚'
+     ],
+     tags:['10 个工具','11 种原子 op','事务撤回'],
+     foot:'SFA_TOOLS · runtime.js'},
+    {id:'co3',x:642,y:610,phase:'core',short:'原生图层与质感',title:'原生图层与真实质感',
+     summary:'Auto Layout、真实字重、毛玻璃',
+     desc:'交出来的是 Figma 源文件里的真图层，不是一张贴图。',
+     io:{in:'工具链的创建指令',out:'Frame / Rect / Text / SVG / Image / INSTANCE'},
+     next:'Gate A 机械校验',
+     pts:[
+       'Auto Layout 代替 LLM 硬算坐标；真实字重（HYQiHei 60S / 75S）',
+       '渐变、毛玻璃、阴影、矢量 SVG 全部原生可编辑',
+       '配图与主视觉走风格生图，融合组件库视觉 DNA；参考图模式下以参考图为准',
+       '绝不拿整页截图充当 UI：文字、圆角、渐变、阴影、图标都能逐层选改'
+     ],
+     tags:['Auto Layout','HYQiHei 60S / 75S','原生可编辑'],
+     foot:'canvas-agent.part.js · image-agent.part.js'},
+    // ---- 04 质检与 A/B 预筛
+    {id:'qa1',x:890,y:270,phase:'qa',short:'Gate A 机械校验',title:'Gate A · 机械结构校验',
+     summary:'硬规则查重叠、裁切与字体漂移',
+     desc:'模型说画完了，先过一遍确定性检查——不靠模型自评。',
+     io:{in:'新画板的几何与文字',out:'问题清单 + 自动机械自愈'},
+     next:'Gate B 视觉与品味',
+     pts:[
+       '查：重叠、裁切 / 溢出、字体漂移、占位文字、文字折叠',
+       '不过关自动把问题清单喂回模型，只做 1 次定点 <code>mutate_canvas</code> 修正',
+       '硬规则写在代码里，不靠提示词',
+       '<code>validate_and_screenshot</code> 同时回传渲染截图，供 Gate B 视觉自检使用'
+     ],
+     tags:['硬规则','自动机械自愈','1 次定点修正'],
+     foot:'validator.part.js · validate_and_screenshot'},
+    {id:'qa2',x:890,y:430,phase:'qa',short:'Gate B 视觉与品味',title:'Gate B · 视觉与品味硬审',
+     summary:'截图复核、否决红线与防虚报护栏',
+     desc:'让模型「睁眼」看自己刚画出来的截图，对照参考图、PRD 红线与个人否决清单挑刺。',
+     io:{in:'成品截图 + 参考图 + 否决清单 + PRD 红线',out:'通过汇报，或定点精修后重截复审'},
+     next:'无损版本线 · 热力 A/B 预筛',
+     pts:[
+       '<b>防虚报护栏</b>：修复工具调用后截图丢失漏洞，严禁自报满分假通过',
+       '直通个人偏好与否决红线硬审，撞上禁项直接打回定点精修',
+       '多屏任务并排核对跨屏一致性与真实原型连线回执',
+       '精修后自动重截复审，用画板证据说话'
+     ],
+     tags:['防虚报护栏','品味硬审','重截复审'],
+     foot:'critiqueShots · canvas-agent-runtime.js'},
+    {id:'qa3',x:890,y:590,phase:'qa',short:'热力 A/B 预筛',title:'视觉热力 & A/B 预筛',
+     summary:'本地热力图 + 原图对比结论',
+     desc:'两版风格拿不准时，本地预测首屏 3–5 秒视觉注意力热力，再用干净原图对比给出胜出方案与 P1 建议。',
+     io:{in:'两版候选画板截图 + 真实 Figma 节点',out:'热力图 + AOI 占比 + A/B 评审报告'},
+     next:'高清成稿 / 一键回填改稿',
+     pts:[
+       '本地 <code>TranSalNet Dense (ONNX)</code> 推理预测注意力热力，零外传隐私安全',
+       '单次视觉模型调用仅看<b>干净原图</b>，彻底避免热力颜色带来的确认偏见',
+       '一键将热力图与评审海报贴回画板旁，P1 问题直填输入框原地精修',
+       '明确边界：用于评审与 A/B 预筛，不替代真实线上实验'
+     ],
+     tags:['TranSalNet ONNX','防确认偏见','A/B 预筛'],
+     foot:'saliency-onnx.js · validate-ui.js'},
+    // ---- 05 交付与复利沉淀
+    {id:'out1',x:1140,y:300,phase:'out',short:'无损版本线',title:'无损版本线',
+     summary:'每轮迭代自动留痕，可跨文件恢复',
+     desc:'每一轮迭代都留痕，改坏了随时能回去。',
+     io:{in:'每轮画板变更',out:'v1 → v2 → v3 原位时间线 + 跨文件恢复'},
+     next:'高清成稿 · 入库与规则沉淀',
+     pts:[
+       '同一画板连续迭代自动保留上一版，新版顺滑右移成时间线',
+       '撤回与版本线联动清理，每批修改都有事务账本',
+       '整页结构蓝图（含配图与 SVG）归档中台，换文件也能 1:1 恢复',
+       '原画板被删或换了新文件，也能从结果栏 / 版本浮层 / Lightbox 一键 1:1 恢复'
+     ],
+     tags:['v1 → v3','撤回账本','跨文件恢复'],
+     foot:'versions/ · blueprints/'},
+    {id:'out2',x:1140,y:450,phase:'out',short:'高清成稿与轻反馈',title:'高清成稿 & 品味反馈',
+     summary:'PNG 存桌面 +「合我品味 / 不对味」',
+     desc:'成稿直接能拿去评审、汇报、存桌面，顺手点一下教会它你的品味。',
+     io:{in:'校验通过的画板',out:'2x / 3x PNG + 长期偏好/否决信号'},
+     next:'入库与规则沉淀',
+     pts:[
+       '每轮自动导出 2x / 3x PNG，预览卡与版本浮层一键存桌面',
+       '底部附低干扰「合我品味 / 不对味」反馈条与 4 个负反馈标签',
+       '一次性改动不打扰；只有长期纠偏才提炼成可编辑草稿',
+       '结果栏自带「定位画板」「跳转连线」与「撤回」'
+     ],
+     tags:['2x / 3x PNG','品味轻反馈','跳转画板'],
+     foot:'agent-shell-ui.js · previews/'},
+    {id:'out3',x:1140,y:600,phase:'out',short:'入库与规则沉淀',title:'入库 · 基因 · 规则沉淀',
+     summary:'组件蓝图、产品基因与品味草稿反哺',
+     desc:'好页面不止用一次——拆成组件、提炼基因、沉淀否决规则，反哺下一轮。',
+     io:{in:'满意画板 + 纠偏反馈',out:'组件蓝图 + 产品基因 + 待确认规则草稿'},
+     next:'设计大脑 · 五库 · 跨文件组件中台',
+     pts:[
+       '3 阶段组件入库：设计稿提取 / 导入已有 / 合并同类型变体集',
+       '选核心画板多模态采样，增量更新产品基因与标准页记忆',
+       '<code>save_design_memory(prefer|veto)</code> 先出确认草稿，人拍板后才入库',
+       '回流设计大脑与组件中台——用得越久越懂你的业务与品味'
+     ],
+     tags:['草稿确认制','组件入库','规则复利'],
+     foot:'intake.part.js · knowledge.json'}
+  ];
+  var N={}; NODES.forEach(function(n){N[n.id]=n;});
+
+  function curve(a,b){
+    var dx=Math.max(56,(b.x-a.x)*0.52);
+    return 'M '+a.x+' '+a.y+' C '+(a.x+dx)+' '+a.y+', '+(b.x-dx)+' '+b.y+', '+b.x+' '+b.y;
+  }
+  // flow = what travels along this edge (shown as a chip on hover)
+  var EDGES=[
+    {id:'e01',from:'in1',to:'br1',d:curve(N.in1,N.br1),flow:'需求',arrow:'→'},
+    {id:'e02',from:'in2',to:'br1',d:curve(N.in2,N.br1),flow:'参考图 / 交互稿',arrow:'→'},
+    {id:'e15',from:'in4',to:'br2',d:curve(N.in4,N.br2),flow:'PRD 业务红线',arrow:'→'},
+    {id:'e03',from:'in3',to:'br2',d:curve(N.in3,N.br2),flow:'画布上下文',arrow:'→'},
+    {id:'e04',from:'br1',to:'co1',d:curve(N.br1,N.co1),flow:'执行协议',arrow:'→'},
+    {id:'e05',from:'br2',to:'co1',d:curve(N.br2,N.co1),flow:'红线 · 品味 · 基因',arrow:'→'},
+    {id:'e06',from:'br3',to:'co2',d:curve(N.br3,N.co2),flow:'组件蓝图',arrow:'→'},
+    {id:'e07',from:'co1',to:'co2',d:'M 642 290 C 642 340, 642 400, 642 450',flow:'工具调用',arrow:'↓',t:0.76},
+    {id:'e08',from:'co2',to:'co3',d:'M 642 450 C 642 500, 642 560, 642 610',flow:'创建指令',arrow:'↓',t:0.76},
+    {id:'e09',from:'co2',to:'qa1',d:curve(N.co2,N.qa1),flow:'成品 + 连线',arrow:'→',t:0.40},
+    {id:'e10',from:'qa1',to:'qa2',d:'M 890 270 C 890 320, 890 380, 890 430',flow:'校验 + 截图',arrow:'↓',t:0.76},
+    {id:'e16',from:'qa2',to:'qa3',d:'M 890 430 C 890 480, 890 540, 890 590',flow:'双版比对',arrow:'↓',t:0.76},
+    {id:'e11',from:'qa2',to:'out1',d:curve(N.qa2,N.out1),flow:'通过',arrow:'→'},
+    {id:'e12',from:'out1',to:'out2',d:'M 1140 300 C 1140 350, 1140 400, 1140 450',flow:'成稿',arrow:'↓',t:0.76},
+    {id:'e13',from:'out2',to:'out3',d:'M 1140 450 C 1140 500, 1140 550, 1140 600',flow:'反馈 / 满意页',arrow:'↓',t:0.76},
+    {id:'e14',from:'out1',to:'out3',d:'M 1140 300 C 1262 300, 1262 600, 1140 600',flow:'留档',arrow:'↓',t:0.34},
+    // feedback loops
+    {id:'l01',from:'qa2',to:'co1',loop:'loop',color:PH.qa.color,flow:'精修并重截复审',
+     d:'M 890 430 C 1020 430, 1020 112, 870 112 C 710 112, 642 150, 642 290',
+     label:{x:780,y:112,text:'↺ 视觉与品味自检回流 · 精修后重截复审'}},
+    {id:'l02',from:'out3',to:'br3',loop:'loop',color:PH.out.color,flow:'组件蓝图回流',
+     d:'M 1140 600 C 1140 772, 980 798, 760 798 C 520 798, 366 790, 366 630',
+     label:{x:760,y:836,text:'↺ 长期复利回流 · 组件蓝图 / 产品基因 / 品味规则反哺大脑'}},
+    {id:'l03',from:'out3',to:'br2',loop:'loop',color:PH.out.color,flow:'基因与规则回流',
+     d:'M 1140 600 C 1140 840, 960 862, 760 862 C 470 862, 236 812, 236 560 C 236 480, 276 450, 366 450'},
+    {id:'l04',from:'out1',to:'co2',loop:'loop',color:'#f27a8a',flow:'撤回账本',
+     d:'M 1140 300 C 1140 690, 980 704, 820 690 C 760 682, 700 520, 642 450',
+     label:{x:900,y:676,text:'↺ 撤回账本 · 每批修改一键无损回滚'}}
+  ];
+
+  // ------------------------------------------------------------ build
+  var stage=document.getElementById('stage');
+  var svg=document.getElementById('wires');
+  var defs=document.createElementNS(NS,'defs'); svg.appendChild(defs);
+  function mk(tag,attrs,parent){var el=document.createElementNS(NS,tag);for(var k in attrs)el.setAttribute(k,attrs[k]);if(parent)parent.appendChild(el);return el;}
+
+  var fBloom=mk('filter',{id:'fBloom',x:'-40%',y:'-40%',width:'180%',height:'180%'},defs);
+  mk('feGaussianBlur',{stdDeviation:'5.5'},fBloom);
+
+  // ghost numerals + phase captions
+  var ghostWrap=document.createElement('div');
+  PH_ORDER.forEach(function(p,i){
+    var g=document.createElement('div'); g.className='ghost'; g.style.left=COL_X[p]+'px'; g.style.top='452px';
+    g.textContent='0'+(i+1); ghostWrap.appendChild(g);
+    var c=document.createElement('div'); c.className='cap'; c.style.left=COL_X[p]+'px'; c.style.setProperty('--c',PH[p].color);
+    c.innerHTML='<b>0'+(i+1)+'</b><i></i><span>'+PH[p].name+'</span>'; ghostWrap.appendChild(c);
+  });
+  stage.insertBefore(ghostWrap, stage.firstChild);
+
+  // wires + edge labels
+  var elabelsEl=document.getElementById('elabels');
+  EDGES.forEach(function(e,i){
+    var a=N[e.from], b=N[e.to];
+    var ca=e.color||PH[a.phase].color, cb=e.color||PH[b.phase].color;
+    var gid='g-'+e.id;
+    var lg=mk('linearGradient',{id:gid,gradientUnits:'userSpaceOnUse',x1:a.x,y1:a.y,x2:b.x,y2:b.y},defs);
+    if(e.loop){ mk('stop',{offset:'0','stop-color':ca},lg); }
+    else { mk('stop',{offset:'0','stop-color':ca},lg); mk('stop',{offset:'1','stop-color':cb},lg); }
+    var master=mk('path',{id:'p-'+e.id,d:e.d},defs);
+
+    var g=mk('g',{class:'wire'+(e.loop?' loop':''),'data-id':e.id,'data-from':e.from,'data-to':e.to},svg);
+    mk('path',{class:'bloom',d:e.d,fill:'none',stroke:'url(#'+gid+')','stroke-width':e.loop?3.4:4.6,'stroke-linecap':'round',filter:'url(#fBloom)'},g);
+    mk('path',{class:'base',d:e.d,fill:'none',stroke:'url(#'+gid+')','stroke-width':e.loop?1.1:1.25,'stroke-linecap':'round'},g);
+    var period=e.loop?16:38, dash=e.loop?'2 14':'2.5 35.5';
+    var flow=mk('path',{class:'flow',d:e.d,stroke:'url(#'+gid+')','stroke-dasharray':dash},g);
+    flow.style.setProperty('--period',period);
+    flow.style.setProperty('--dur',(e.loop?(1.5+(i%4)*0.25):(2.3+(i%5)*0.32)).toFixed(2)+'s');
+    flow.style.setProperty('--delay','-'+((i*0.37)%3).toFixed(2)+'s');
+
+    var nPulse=e.loop?1:(i%3===0?2:1);
+    for(var k=0;k<nPulse;k++){
+      var c=mk('circle',{r:e.loop?2:2.1,fill:'#ffffff',opacity:.95},g);
+      c.style.filter='drop-shadow(0 0 4px '+ca+') drop-shadow(0 0 9px '+ca+')';
+      var am=mk('animateMotion',{dur:(e.loop?(2.6+(i%3)*0.5):(2.8+(i%4)*0.45)).toFixed(2)+'s',repeatCount:'indefinite',begin:'-'+((i*0.6+k*1.4)%3.4).toFixed(2)+'s'},c);
+      mk('mpath',{href:'#p-'+e.id},am);
+    }
+
+    // flow label on the edge (hover only)
+    if(!e.loop){
+      var len=master.getTotalLength();
+      var pt=master.getPointAtLength(len*(e.t||0.5));
+      var el=document.createElement('div');
+      el.className='elabel'; el.dataset.edge=e.id;
+      el.style.left=pt.x.toFixed(1)+'px'; el.style.top=pt.y.toFixed(1)+'px';
+      el.style.setProperty('--c',cb);
+      el.innerHTML='<i>'+e.arrow+'</i><span>'+e.flow+'</span>';
+      elabelsEl.appendChild(el);
+    }
+    if(e.label){
+      var ll=document.createElement('div'); ll.className='loop-lbl'; ll.dataset.edge=e.id; ll.style.left=e.label.x+'px'; ll.style.top=e.label.y+'px'; ll.textContent=e.label.text;
+      ll.style.color=e.color; ll.style.setProperty('--c',e.color);
+      document.getElementById('loops').appendChild(ll);
+    }
+  });
+
+  // nodes
+  NODES.forEach(function(n,i){
+    var b=document.createElement('button'); b.className='node'; b.type='button'; b.dataset.id=n.id;
+    b.style.left=n.x+'px'; b.style.top=n.y+'px'; b.style.setProperty('--c',PH[n.phase].color);
+    b.style.setProperty('--pd',(i*0.53%3.6).toFixed(2)+'s');
+    b.setAttribute('aria-label',n.title);
+    b.innerHTML='<span class="ring"></span><span class="core"></span><span class="ncard"><span class="nc-t"><i></i>'+n.short+'</span><span class="nc-s">'+n.summary+'</span></span>';
+    document.getElementById('nodes').appendChild(b);
+  });
+
+  // ------------------------------------------------------------ inspector
+  var inspector=document.getElementById('inspector');
+  var insBody=document.getElementById('insBody');
+  var hint=document.getElementById('hint');
+  var locked=false, active=null, hideTimer=null;
+
+  function restHTML(){
+    var rows=PH_ORDER.map(function(p){
+      return '<div class="lg-row" style="--c:'+PH[p].color+'"><i></i><div><b>'+PH[p].name+'</b><span>'+PH[p].role+'</span></div></div>';
+    }).join('');
+    return '<div class="ins-top" style="--c:#8b96ab"><i></i>怎么读这张图</div>'+
+      '<h2 class="ins-title">五层流转 · 四道回流</h2>'+
+      '<p class="ins-desc">不悬停时，光点沿着线在跑，就是任务在五层之间流转。</p>'+
+      '<div class="lg">'+rows+
+        '<div class="lg-row loop"><i></i><div><b>回流回路</b><span>视觉自检回流 · 长期复利回流 · 撤回账本</span></div></div>'+
+      '</div>'+
+      '<p class="ins-tip">把鼠标移到左边任意节点或卡片上：和它相连的线会单独亮起，线上标出「流的是什么」；这里同步展开这一层的完整说明。</p>'+
+      '<div class="ins-foot"><span class="src">16 个节点 · 20 条脉络 · 4 道回流</span></div>';
+  }
+
+  function detailHTML(n){
+    var c=PH[n.phase].color;
+    var inc=EDGES.filter(function(e){return e.to===n.id;});
+    var out=EDGES.filter(function(e){return e.from===n.id;});
+    function chips(list,dir){
+      return list.map(function(e){
+        var other=N[dir==='in'?e.from:e.to];
+        var col=e.color||c;
+        return '<span class="fl-chip" style="--c:'+col+'"><b>'+other.short+'</b> <em>'+e.flow+'</em></span>';
+      }).join('');
+    }
+    var lis=n.pts.map(function(p){return '<li>'+p+'</li>';}).join('');
+    var tags=(n.tags||[]).map(function(t){return '<span>'+t+'</span>';}).join('');
+    return '<div style="--c:'+c+'">'+
+      '<div class="ins-top"><i></i>'+('0'+(PH_ORDER.indexOf(n.phase)+1))+' · '+PH[n.phase].name+'</div>'+
+      '<h2 class="ins-title">'+n.title+'</h2>'+
+      '<p class="ins-desc">'+n.desc+'</p>'+
+      '<div class="ins-io">'+
+        '<div class="io-row"><span class="io-k">进</span><span class="io-v">'+n.io.in+'</span></div>'+
+        '<div class="io-row"><span class="io-k">出</span><span class="io-v">'+n.io.out+'</span></div>'+
+      '</div>'+
+      (n.next?'<div class="ins-next"><b>下一站 →</b><span>'+n.next+'</span></div>':'')+
+      '<div class="ins-sec"><h4>相连脉络</h4>'+
+        (inc.length?'<div class="fl"><span class="fl-k">流入</span><div class="fl-list">'+chips(inc,'in')+'</div></div>':'')+
+        (out.length?'<div class="fl"><span class="fl-k">流出</span><div class="fl-list">'+chips(out,'out')+'</div></div>':'')+
+      '</div>'+
+      '<div class="ins-sec"><h4>背后</h4><ul class="ins-pts">'+lis+'</ul></div>'+
+      (tags?'<div class="ins-tags">'+tags+'</div>':'')+
+      '<div class="ins-foot"><span class="src">'+n.foot+'</span><span class="lock">已锁定 · Esc 收起</span></div>'+
+    '</div>';
+  }
+
+  function setIns(html){
+    insBody.innerHTML=html;
+    insBody.classList.remove('in'); void insBody.offsetWidth; insBody.classList.add('in');
+  }
+
+  function setRel(id){
+    var wires=svg.querySelectorAll('.wire');
+    for(var i=0;i<wires.length;i++){
+      var w=wires[i];
+      w.classList.toggle('rel',w.dataset.from===id||w.dataset.to===id);
+    }
+    var nodes=document.querySelectorAll('.node');
+    for(var j=0;j<nodes.length;j++){
+      var el=nodes[j], nid=el.dataset.id, on=nid===id;
+      if(!on){
+        on=EDGES.some(function(ed){return (ed.from===id&&ed.to===nid)||(ed.to===id&&ed.from===nid);});
+      }
+      el.classList.toggle('rel',on);
+      el.classList.toggle('on',nid===id);
+    }
+    var els=elabelsEl.querySelectorAll('.elabel');
+    for(var k=0;k<els.length;k++){
+      var eid=els[k].dataset.edge;
+      var ed=EDGES.filter(function(x){return x.id===eid;})[0];
+      els[k].classList.toggle('on',!!ed&&(ed.from===id||ed.to===id));
+    }
+    var ll=document.querySelectorAll('.loop-lbl');
+    for(var m=0;m<ll.length;m++){
+      var le=EDGES.filter(function(x){return x.id===ll[m].dataset.edge;})[0];
+      ll[m].classList.toggle('on',!!le&&(le.from===id||le.to===id));
+    }
+  }
+
+  function show(id,lock){
+    var n=N[id]; if(!n) return;
+    clearTimeout(hideTimer);
+    if(active!==id){ setIns(detailHTML(n)); }
+    active=id; locked=!!lock;
+    inspector.classList.toggle('locked',locked);
+    document.body.classList.add('has-focus');
+    document.body.dataset.focus=id;
+    setRel(id);
+    hint.classList.add('dim');
+  }
+  function hide(){
+    active=null; locked=false;
+    inspector.classList.remove('locked');
+    document.body.classList.remove('has-focus'); delete document.body.dataset.focus;
+    svg.querySelectorAll('.wire.rel').forEach(function(w){w.classList.remove('rel');});
+    document.querySelectorAll('.node.on,.node.rel').forEach(function(n){n.classList.remove('on','rel');});
+    document.querySelectorAll('.elabel.on,.loop-lbl.on').forEach(function(l){l.classList.remove('on');});
+    setIns(restHTML());
+  }
+  function scheduleHide(){ clearTimeout(hideTimer); hideTimer=setTimeout(function(){ if(!locked) hide(); },180); }
+
+  var nodesEl=document.getElementById('nodes');
+  nodesEl.addEventListener('mouseover',function(ev){
+    var b=ev.target.closest('.node'); if(!b) return;
+    if(locked && active!==b.dataset.id) return;
+    if(!locked) show(b.dataset.id,false);
+  });
+  nodesEl.addEventListener('mouseout',function(ev){
+    var b=ev.target.closest('.node'); if(!b) return;
+    if(locked) return;
+    scheduleHide();
+  });
+  nodesEl.addEventListener('click',function(ev){
+    var b=ev.target.closest('.node'); if(!b) return;
+    ev.stopPropagation();
+    if(locked && active===b.dataset.id){ hide(); } else { show(b.dataset.id,true); }
+  });
+  nodesEl.addEventListener('focusin',function(ev){ var b=ev.target.closest('.node'); if(b&&!locked) show(b.dataset.id,false); });
+  nodesEl.addEventListener('focusout',function(ev){ var b=ev.target.closest('.node'); if(b&&!locked) scheduleHide(); });
+  inspector.addEventListener('mouseenter',function(){ clearTimeout(hideTimer); });
+  inspector.addEventListener('mouseleave',function(){ if(!locked) scheduleHide(); });
+  document.addEventListener('click',function(ev){ if(locked && !ev.target.closest('.node') && !ev.target.closest('.inspector')) hide(); });
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') hide(); });
+
+  // cursor glow
+  var glow=document.getElementById('glow'), gx=innerWidth/2, gy=innerHeight/2, tx=gx, ty=gy;
+  addEventListener('pointermove',function(ev){
+    tx=ev.clientX; ty=ev.clientY; document.body.classList.add('pointer-on');
+  },{passive:true});
+  (function loop(){
+    gx+=(tx-gx)*0.12; gy+=(ty-gy)*0.12;
+    glow.style.transform='translate('+gx.toFixed(1)+'px,'+gy.toFixed(1)+'px)';
+    requestAnimationFrame(loop);
+  })();
+
+  // fit stage into the left area
+  var area=document.getElementById('area');
+  function fit(){
+    var w=area.clientWidth, h=area.clientHeight;
+    var s=Math.min(w/1352, (h-60)/930);
+    stage.style.setProperty('--s',Math.max(0.4,s).toFixed(4));
+  }
+  addEventListener('resize',fit); fit();
+
+  setIns(restHTML());
+
+  var qs=new URLSearchParams(location.search);
+  if(qs.get('still')) document.documentElement.classList.add('still');
+  var q=qs.get('node');
+  if(q && N[q]) setTimeout(function(){ show(q,true); },60);
+})();
+</script>
+</body>
+</html>
