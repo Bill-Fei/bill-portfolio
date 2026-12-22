@@ -235,11 +235,8 @@ const deferredMedia = (() => {
   const refresh = () => {
     observer?.disconnect();
     const view = document.querySelector('.view.is-active');
-    // Upgrade posters on case entry. MP4s still follow visibility or explicit play.
-    view.querySelectorAll('video[controls][data-media-poster]').forEach(video => {
-      prepareFilm(video);
-      setPoster(video);
-    });
+    // Position the play overlay in its media host immediately, even far below the viewport.
+    view.querySelectorAll('video[controls][data-media-poster]').forEach(video => activate(video));
     const media = view.querySelectorAll(selector);
     if (!('IntersectionObserver' in window)) {
       media.forEach(element => activate(element, element.tagName === 'VIDEO'));
