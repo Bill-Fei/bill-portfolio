@@ -141,18 +141,37 @@ const deferredMedia = (() => {
     play.className = 'film-play';
     play.setAttribute('aria-label', '播放' + (video.getAttribute('aria-label') || '视频'));
     video.after(play);
-    play.addEventListener('click', () => {
+    const revealPlayer = () => {
+      if (!video.controls) return;
       play.hidden = true;
+      play.disabled = false;
+    };
+    video.addEventListener('playing', revealPlayer);
+    video.addEventListener('error', revealPlayer);
+    video.querySelector('source').addEventListener('error', revealPlayer);
+    play.addEventListener('click', () => {
+      // A native player can clear its poster before the first frame arrives.
+      play.style.backgroundImage = video.poster
+        ? 'url("' + video.poster + '"), ' + video.style.backgroundImage
+        : video.style.backgroundImage;
+      play.disabled = true;
       video.controls = true;
       activate(video, true);
       video.focus({ preventScroll: true });
       video.play().catch(error => {
-        if (error.name === 'AbortError' || !video.closest('.view.is-active')) return;
+        if (!video.closest('.view.is-active')) return;
+        revealPlayer();
+        if (error.name === 'AbortError') return;
         const feedback = mediaFeedback.attach(video);
         if (error.name === 'NotAllowedError') feedback?.blocked();
         else feedback?.failed();
       });
     });
+  };
+  const setPoster = video => {
+    const mobile = matchMedia('(max-width: 720px)').matches;
+    const poster = (mobile && video.dataset.mediaPosterMobile) || video.dataset.mediaPoster;
+    if (poster && video.getAttribute('poster') !== poster) video.poster = poster;
   };
   const activate = (element, includeVideo = false) => {
     if (!element?.closest('.view.is-active')) return;
@@ -160,13 +179,8 @@ const deferredMedia = (() => {
     if (element.controls) prepareFilm(element);
     const feedback = mediaFeedback.attach(element);
     const useMobileSource = window.matchMedia('(max-width: 720px)').matches;
-    const poster = useMobileSource && element.dataset.mediaPosterMobile
-      ? element.dataset.mediaPosterMobile
-      : element.dataset.mediaPoster;
-    if (poster && element.getAttribute('poster') !== poster) {
-      element.poster = poster;
-    }
     if (element.tagName === 'VIDEO') {
+      setPoster(element);
       if (!includeVideo || element.hasAttribute('data-ai-loop')) return;
       if (element.hasAttribute('data-film') && !element.controls) return;
       const source = element.querySelector('source[data-media-src]');
@@ -201,7 +215,10 @@ const deferredMedia = (() => {
       if (video.hasAttribute('data-film')) {
         if (video.currentTime > 0 && !video.ended) video.dataset.resumeTime = video.currentTime;
         video.controls = false;
-        video.nextElementSibling.hidden = false;
+        const play = video.nextElementSibling;
+        play.hidden = false;
+        play.disabled = false;
+        play.style.backgroundImage = '';
       }
       source?.removeAttribute('src');
       video.removeAttribute('src');
@@ -217,7 +234,13 @@ const deferredMedia = (() => {
   }, true);
   const refresh = () => {
     observer?.disconnect();
-    const media = document.querySelector('.view.is-active').querySelectorAll(selector);
+    const view = document.querySelector('.view.is-active');
+    // Upgrade posters on case entry. MP4s still follow visibility or explicit play.
+    view.querySelectorAll('video[controls][data-media-poster]').forEach(video => {
+      prepareFilm(video);
+      setPoster(video);
+    });
+    const media = view.querySelectorAll(selector);
     if (!('IntersectionObserver' in window)) {
       media.forEach(element => activate(element, element.tagName === 'VIDEO'));
       return;
@@ -584,7 +607,7 @@ function jumpToPageTop() {
   requestAnimationFrame(() => { root.style.scrollBehavior = previousBehavior; });
 }
 
-function setRoute() {
+function setRoute({ preserveScroll = false } = {}) {
   const revision = ++routeRevision;
   if (document.querySelector('#image-lightbox')?.classList.contains('is-open')) closeLightbox();
   const { route, chapter } = parseHash();
@@ -630,7 +653,7 @@ function setRoute() {
     if (destination) destination.scrollIntoView({ block: 'start', behavior: 'instant' });
     else jumpToPageTop();
     delete target.dataset.scrollTarget;
-  } else jumpToPageTop();
+  } else if (!preserveScroll || isRouteTransition) jumpToPageTop();
   const shouldShowCaseTopbar = route.startsWith('case-') && window.scrollY >= window.innerHeight;
   document.querySelectorAll('.case-topbar.reveal').forEach((topbar) => {
     const caseView = topbar.closest('[data-view]');
@@ -641,11 +664,7 @@ function setRoute() {
     topbar.inert = !visible;
   });
   if (route === 'home') replayHomeTitle();
-  const refreshDelay = isRouteTransition && route === 'home' ? 180 : 0;
-  window.setTimeout(() => {
-    if (revision !== routeRevision) return;
-    deferredMedia.refresh();
-  }, refreshDelay);
+  deferredMedia.refresh();
   if (isRouteTransition) {
     window.setTimeout(() => {
       if (revision === routeRevision) target.classList.remove('route-entering');
@@ -3205,7 +3224,8 @@ if ('IntersectionObserver' in window) {
     if (entry.isIntersecting && works.closest('.view.is-active')) loadGallery();
   }, { rootMargin: '480px 0px' }).observe(works);
 }
-setRoute();
+// A visitor may already have scrolled while the deferred script or stylesheet was downloading.
+setRoute({ preserveScroll: true });
 document.documentElement.classList.add('app-ready');
 function initializeEnhancements() {
   if (document.documentElement.classList.contains('enhancements-ready')) return;
@@ -3213,7 +3233,7 @@ function initializeEnhancements() {
   for (const initialize of [wireInteractiveStates, wireLightbox, wireAuiFilms, initMobileSystemCarousel, initAuiDesignMarquee, initLegionCylinder, initScrollCaseNavigation, initWarpText, initSpectralClouds, initSideRays, initHomeStrands, initCaseBorderGlow, initGeneratedHomeFocusHover, initLegionPrinciples, initLegionPrologue, initCaseTopbarVisibility, initArchiveCarousel]) {
     try { initialize(); } catch (error) { console.error(`Initialization failed: ${initialize.name}`, error); }
   }
-  setRoute();
+  setRoute({ preserveScroll: true });
 }
 const mainStyles = document.querySelector('#main-styles');
 if (!mainStyles || document.documentElement.classList.contains('styles-ready')) initializeEnhancements();

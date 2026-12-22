@@ -14,23 +14,644 @@
   <link rel="icon" href="data:," />
   <title>Bill Wang · AI Native Experience Design</title>
   <style id="first-paint-styles">
-    html { background: #080a0f; color: #f2f6ff; }
-    html:not(.styles-ready) body { margin: 0; font: 16px/1.7 system-ui, sans-serif; }
-    html:not(.styles-ready) a { color: inherit; }
+    /* Initial home layout, available while the rest of the portfolio streams in. */
+    :root {
+      --bg: #080a0f;
+      --panel: #111722;
+      --panel-strong: #151d2a;
+      --line: rgba(171, 190, 218, .16);
+      --text: #f2f6ff;
+      --muted: #9aa9bd;
+      --dim: #667388;
+      --blue: #5e8dff;
+      --purple: #b08aff;
+      --slate: #9cb3d2;
+      --mono: 'DM Mono', monospace;
+      --sans: 'Manrope', 'Noto Sans SC', sans-serif;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: auto; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 400; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; font: inherit; }
+    .site-header { position: fixed; z-index: 30; top: 0; left: 0; right: 0; height: 80px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 clamp(24px, 4.6vw, 88px); border-bottom: 1px solid rgba(170,190,220,.12); background: linear-gradient(180deg, rgba(8,10,15,.9), rgba(8,10,15,.58), transparent); backdrop-filter: blur(18px); }
+    .wordmark { display: inline-flex; align-items: center; gap: 10px; width: max-content; font: 500 11px var(--mono); letter-spacing: .12em; }
+    .wordmark i { width: 4px; height: 4px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 18px var(--blue); }
+    .wordmark small { color: var(--muted); font: 400 8px var(--mono); letter-spacing: .08em; }
+    .global-nav { display: flex; gap: 26px; align-items: center; }
+    .global-nav a { color: var(--muted); font: 400 9px var(--mono); letter-spacing: .1em; transition: color .35s ease; }
+    .global-nav a span { margin-left: 7px; opacity: .65; }
+    .global-nav a:hover, .global-nav a.active { color: var(--text); }
+    .header-status { justify-self: end; color: var(--dim); font: 400 8px var(--mono); letter-spacing: .14em; }
+    .button { display: inline-flex; align-items: center; gap: 24px; border: 1px solid rgba(220,230,245,.2); padding: 17px 19px; font: 500 10px var(--mono); letter-spacing: .1em; transition: transform .4s var(--ease), border-color .4s ease, background .4s ease; }
+    .button b { color: var(--blue); font-size: 15px; line-height: 0; }.button:hover { transform: translateY(-4px); border-color: rgba(220,230,245,.55); }.button-primary { background: rgba(240,246,255,.96); color: #10141c; }.button-primary b { color: #294da0; }.button-quiet { color: var(--muted); background: rgba(14,18,27,.38); }
+    .view-home { min-height: 100svh; overflow: hidden; display: none; align-items: center; }
+    .view-home.is-active { display: flex; }.home-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    @media (max-width: 900px) {
+      .site-header { height: 66px; grid-template-columns: 1fr auto; padding: 0 20px; }.wordmark small, .wordmark i, .header-status { display: none; }.global-nav { gap: 15px; }.global-nav a { font-size: 8px; }.global-nav a span { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    @media (max-width: 900px) { .global-nav a:nth-child(3) { display: none; } }
+    .site-header { height: 88px; grid-template-columns: minmax(280px,1fr) auto minmax(90px,1fr); gap: 22px; }
+    .wordmark { gap: 9px; }
+    .wordmark strong { color: var(--text); font: 600 14px var(--sans); letter-spacing: .08em; }
+    .wordmark > span { color: #d7dfec; font-size: 10px; }
+    .global-nav { gap: 5px; padding: 5px; border: 1px solid rgba(174,192,219,.1); background: rgba(10,14,21,.34); backdrop-filter: blur(18px); }
+    .global-nav a { position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 13px; border: 1px solid transparent; border-radius: 12px; background-clip: padding-box; overflow: hidden; font-size: 9px; }
+    .global-nav a small { color: #708097; font: 400 8px var(--mono); }
+    .global-nav a span { margin: 0; opacity: .8; }
+    .global-nav a b { display: none; }
+    .global-nav a:hover, .global-nav a.active { border-color: rgba(190,207,231,.17); background: rgba(105,132,174,.08); }
+    .global-nav .nav-featured { margin-left: 2px; padding-inline: 16px; color: #101621; background: rgba(235,241,249,.94); border-color: rgba(255,255,255,.88); box-shadow: 0 8px 28px rgba(0,0,0,.2); }
+    .global-nav .nav-featured small { color: #42669f; }
+    .global-nav .nav-featured span { opacity: 1; font-weight: 500; }
+    .global-nav .nav-featured b { display: inline; color: #315b9e; font-size: 13px; }
+    .global-nav .nav-featured:hover, .global-nav .nav-featured.active { color: #09101b; border-color: white; background: white; transform: translateY(-1px); }
+    .header-status { line-height: 1.5; text-align: right; }
+    .header-status b { color: #9daabc; font-weight: 400; }
+    .home-actions { gap: 10px; margin-top: 22px; }
+    .home-actions .button { min-height: 58px; padding: 0 22px; }
+    .home-actions .button-primary { min-width: 254px; justify-content: space-between; }
+    .home-actions .button-primary span { display: grid; gap: 3px; font: 600 13px var(--sans); letter-spacing: .04em; }
+    .home-actions .button-primary small { color: #536176; font: 500 8px var(--mono); letter-spacing: .11em; }
+    .home-actions .button-quiet { min-width: 156px; justify-content: space-between; }
+    @media (max-width: 1180px) {
+      .site-header { grid-template-columns: 1fr auto; }
+      .header-status { display: none; }
+      .global-nav a { padding-inline: 10px; }
+      .global-nav a span { font-size: 8px; }
+    }
+    @media (max-width: 900px) {
+      .site-header { height: 66px; grid-template-columns: 1fr auto; gap: 10px; padding: 0 20px; }
+      .wordmark strong { font-size: 12px; }.wordmark > span, .wordmark small, .wordmark i { display: none; }
+      .global-nav { gap: 1px; padding: 3px; border: 0; background: transparent; backdrop-filter: none; }
+      .global-nav a { min-height: 34px; padding: 0 8px; }
+      .global-nav a small { display: none; }
+      .global-nav a span { display: inline; font-size: 0; }
+      .global-nav a span::first-letter { font-size: 0; }
+      .global-nav a::after { color: var(--muted); font: 500 8px var(--mono); letter-spacing: .08em; }
+      .global-nav a:nth-child(1)::after { content: '首页'; }.global-nav a:nth-child(2)::after { content: '作品'; }.global-nav a:nth-child(3)::after { content: '关于'; }.global-nav a:nth-child(4)::after { content: '履历'; }
+      .global-nav .nav-featured { margin: 0; padding-inline: 11px; }
+      .global-nav .nav-featured b { display: none; }
+      .global-nav .nav-featured::after { color: #142033; }
+      .home-actions { display: grid; width: min(100%, 280px); margin-top: 19px; }
+      .home-actions .button, .home-actions .button-primary, .home-actions .button-quiet { min-width: 0; width: 100%; }
+    }
+    @media (max-width: 520px) {
+      .site-header { padding-inline: 18px; }
+      .global-nav a:nth-child(3), .global-nav a:nth-child(4) { display: none; }
+    }
+    @media (min-width: 521px) and (max-width: 900px) { .global-nav a:nth-child(3) { display: inline-flex; } }
+    html { overflow-x: clip; }
+    .view-home {
+      min-height: 100svh;
+      overflow: visible;
+      align-items: initial;
+      background: #010202;
+    }
+    .view-home.is-active { display: block; }
+    .home-hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    @media (max-width: 900px) {
+      .global-nav a:nth-child(3)::after { content: '履历'; }
+    }
+    @media (max-width: 520px) {
+      .global-nav a:nth-child(3) { display: inline-flex; }
+    }
+    .global-nav .nav-featured {
+      color: var(--muted);
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .global-nav .nav-featured small { color: #708097; }
+    .global-nav .nav-featured span { opacity: .8; font-weight: 400; }
+    .global-nav .nav-featured b { color: #7187a8; }
+    .global-nav a:hover,
+    .global-nav .nav-featured:hover {
+      color: #dce5f3;
+      border-color: rgba(190,207,231,.24);
+      background: rgba(105,132,174,.1);
+      transform: translateY(-1px);
+    }
+    .global-nav a.active,
+    .global-nav .nav-featured.active {
+      color: #0a111c;
+      border-color: rgba(255,255,255,.92);
+      background: rgba(239,244,251,.98);
+      box-shadow: 0 8px 28px rgba(0,0,0,.2);
+      transform: none;
+    }
+    .global-nav a.active small,
+    .global-nav .nav-featured.active small { color: #42669f; }
+    .global-nav a.active span,
+    .global-nav .nav-featured.active span { opacity: 1; font-weight: 500; }
+    .global-nav a.active b,
+    .global-nav .nav-featured.active b { color: #315b9e; }
+    @media (max-width: 900px) {
+      .global-nav a.active::after,
+      .global-nav .nav-featured.active::after { color: #142033; }
+      .global-nav a:hover::after,
+      .global-nav .nav-featured:hover::after { color: #dce5f3; }
+    }
+    @media (max-width: 900px) {
+      .global-nav a:nth-child(1)::after { content: '首页'; }
+      .global-nav a:nth-child(2)::after { content: '履历'; }
+      .global-nav a:nth-child(3)::after { content: '精选'; }
+    }
+    .home-actions .button-quiet {
+      min-width: 0;
+      padding-inline: 16px;
+      color: rgba(214, 224, 239, .72);
+      border-color: rgba(170, 187, 211, .18);
+      background: rgba(255, 255, 255, .018);
+    }
+    .home-actions .button-quiet:hover {
+      color: var(--text);
+      border-color: rgba(190, 207, 231, .34);
+      background: rgba(255, 255, 255, .07);
+    }
+    .home-actions {
+      margin-top: 40px;
+    }
+    @media (max-width: 620px) {
+      .site-header {
+        padding-inline: 14px;
+      }
+      .wordmark {
+        gap: 7px;
+        letter-spacing: .08em;
+      }
+      .wordmark strong { font-size: 11px; }
+      .global-nav { gap: 0; }
+      .global-nav a { min-height: 32px; padding-inline: 7px; }
+      .global-nav .nav-featured { padding-inline: 9px; }
+      .home-actions { width: min(100%, 286px); gap: 8px; }
+      .home-actions .button { min-height: 52px; padding-inline: 16px; }
+      .home-actions .button-primary { min-width: 0; }
+      .home-actions .button-quiet { min-width: 0; }
+    }
+    @media (min-width: 621px) {
+      body .site-header {
+        background: rgba(8, 11, 17, .38);
+      }
+    }
+    .site-header {
+      background-color: rgba(7, 9, 14, .9);
+      background-image: linear-gradient(180deg, rgba(7, 9, 14, .96) 0%, rgba(8, 11, 17, .86) 64%, rgba(8, 11, 17, .68) 100%);
+      -webkit-backdrop-filter: blur(24px) saturate(122%);
+      backdrop-filter: blur(24px) saturate(122%);
+    }
+    @media (max-width: 900px) {
+      .global-nav a > span,
+      .global-nav a > small,
+      .global-nav a > b { display: none; }
+      .global-nav a,
+      .global-nav .nav-featured {
+        display: grid;
+        place-items: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0 10px;
+        gap: 0;
+        border-radius: 10px;
+      }
+      .global-nav a::after { font: 500 12px/1 var(--sans); letter-spacing: 0; }
+      .global-nav a.active:hover::after { color: #142033; }
+    }
+    @media (max-width: 620px) {
+      .home-actions { width: 100%; }
+      .home-actions .button { font-size: 14px; }
+      .home-actions .button small { display: none; }
+    }
+    .mobile-wordmark-prefix { display: none; }
+    @media (max-width: 620px) {
+      .wordmark { width: auto; min-width: 0; letter-spacing: 0; }
+      .wordmark strong { font-size: 11px; line-height: 1.5; letter-spacing: 0; }
+      .mobile-wordmark-prefix { display: inline; }
+      .site-header { column-gap: 6px; }
+    }
+    @media (max-width: 620px) {
+      body[data-route="home"] .site-header {
+        background: rgba(8, 11, 17, .38);
+        -webkit-backdrop-filter: blur(24px) saturate(140%);
+        backdrop-filter: blur(24px) saturate(140%);
+        border-bottom-color: rgba(205, 221, 244, .16);
+      }
+    }
+    @media (max-width: 620px) {
+      .global-nav a.active,
+      .global-nav .nav-featured.active {
+        min-height: 38px;
+        height: 38px;
+        align-self: center;
+        background-clip: padding-box;
+      }
+    }
+    @media (min-width: 621px) and (max-width: 900px) {
+      .site-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-inline: 28px;
+      }
+      .global-nav {
+        gap: 3px;
+        padding: 4px;
+        border: 1px solid rgba(174,192,219,.12);
+        background: rgba(10,14,21,.34);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+      }
+      .global-nav a:nth-child(3) {
+        display: grid;
+      }
+      .global-nav a,
+      .global-nav .nav-featured {
+        min-width: 0;
+        min-height: 36px;
+        padding-inline: 10px;
+      }
+      .global-nav a > span,
+      .global-nav a > small,
+      .global-nav a > b {
+        display: none;
+      }
+      .global-nav a::after {
+        font: 500 11px/1 var(--sans);
+        letter-spacing: 0;
+      }
+      .global-nav a:nth-child(1)::after { content: '首页'; }
+      .global-nav a:nth-child(2)::after { content: '履历'; }
+      .global-nav a:nth-child(3)::after { content: '精选'; }
+      .global-nav .nav-featured::after { color: #b6c6dc; }
+      .global-nav a.active::after,
+      .global-nav .nav-featured.active::after { color: #142033; }
+    }
+    .home-hero.hc {
+      --hc-accent: #ff4a1c;
+      --hc-dim: #8a6a62;
+      --hc-rw: min(100vw, 160svh);
+      --hc-rh: calc(var(--hc-rw) * .625);
+      display: block;
+      min-height: max(100svh, 720px);
+      background: #000;
+      overflow: hidden;
+    }
+    .hc .hc-mono { font: 400 11px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--hc-dim); }
+    .hc-giant {
+      position: absolute; z-index: 0; left: 0; right: 0; bottom: -.2em; pointer-events: none;
+      font: 800 clamp(120px, 15.5vw, 300px)/.8 var(--sans); letter-spacing: -.055em; white-space: nowrap; text-align: center;
+      color: transparent; -webkit-text-stroke: 1px rgba(255, 110, 70, .22);
+    }
+    .hc-giant span { color: transparent; -webkit-text-stroke: 0;
+      background: linear-gradient(180deg, rgba(255, 176, 64, .18), rgba(255, 74, 28, .05) 70%); -webkit-background-clip: text; background-clip: text; }
+    .hc-rig {
+      position: absolute; z-index: 1; right: 0; top: 0; width: var(--hc-rw); height: var(--hc-rh);
+      container-type: inline-size; pointer-events: none;
+      animation: hc-breathe 8s ease-in-out infinite;
+    }
+    @keyframes hc-breathe { 50% { transform: translateY(-5px); } }
+    .hc-photo {
+      position: absolute; inset: 0; background: none; mix-blend-mode: screen;
+      -webkit-mask-image: linear-gradient(to left, transparent 0, #000 16%, #000 94%, transparent 100%), linear-gradient(to top, transparent 0, #000 22%);
+      -webkit-mask-composite: source-in; mask-composite: intersect;
+      mask-image: linear-gradient(to left, transparent 0, #000 16%, #000 94%, transparent 100%), linear-gradient(to top, transparent 0, #000 22%);
+      opacity: 0; filter: brightness(.4); transition: opacity .5s ease, filter .9s cubic-bezier(.3,.7,.2,1);
+    }
+    .hc.is-lit .hc-photo { opacity: 1; filter: none; }
+    .hc-slab { position: absolute; left: 10.85%; top: 19.9%; width: 76.92%; height: 28.3%; }
+    .hc-state {
+      position: absolute; left: 6.2%; top: 12%; display: flex; align-items: center; gap: .8em;
+      font-size: max(9px, .78cqw) !important; color: rgba(255, 236, 228, .78) !important;
+      opacity: 0; transition: opacity .3s;
+    }
+    .hc.is-lit .hc-state { opacity: 1; }
+    .hc-state i { width: .62em; height: .62em; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; animation: hc-pulse 1s ease-in-out infinite; }
+    .hc.is-sent .hc-state i { animation: none; background: #fff; }
+    @keyframes hc-pulse { 50% { opacity: .3; } }
+    .hc-q {
+      position: absolute; left: 5.8%; top: 50%; transform: translateY(-46%);
+      font: 600 3.85cqw/1 var(--sans); letter-spacing: -.03em; white-space: nowrap; color: #fff;
+      text-shadow: 0 0 1.6cqw rgba(255, 180, 150, .6), 0 0 2px rgba(255, 255, 255, .9);
+    }
+    .hc-caret { display: inline-block; width: .07em; height: .9em; margin-left: .14em; vertical-align: -.1em; border-radius: 2px; background: #fff; box-shadow: 0 0 12px #fff; animation: hc-blink 1s steps(1) infinite; }
+    .hc.is-typing .hc-caret { animation: none; opacity: 1; }
+    @keyframes hc-blink { 50% { opacity: 0; } }
+    .hc-send {
+      pointer-events: auto; cursor: pointer; background: none; border: 0; font: inherit; appearance: none;
+      position: absolute; left: 6.2%; bottom: 12%; display: flex; align-items: center; gap: .7em;
+      font-size: max(9px, .78cqw) !important; color: rgba(255, 226, 214, .55) !important;
+    }
+    .hc-send kbd { font: inherit; padding: .25em .6em; border: 1px solid rgba(255, 226, 214, .35); border-radius: .5em; transition: background .2s, color .2s, transform .2s; }
+    .hc.is-sent .hc-send kbd { background: #fff; color: var(--hc-accent); border-color: #fff; }
+    .hc.is-sent .hc-send { color: rgba(255, 236, 228, .8) !important; }
+    .hc-dim { position: absolute; left: 10.85%; width: 76.92%; top: 16.4%; height: 10px; border-left: 1px solid #4a2a22; border-right: 1px solid #4a2a22; font-size: max(8px, .62cqw) !important; color: #6b4a42 !important; }
+    .hc-dim::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 1px dashed #4a2a22; }
+    .hc-dim span { position: absolute; left: 50%; top: -.6em; transform: translateX(-50%); padding: 0 1.2em; background: #000; white-space: nowrap; }
+    .hc-vert { position: absolute; z-index: 2; left: clamp(20px, 2.4vw, 46px); top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; font-size: 10px !important; color: #5a3d36 !important; letter-spacing: .3em !important; }
+    .hc-answer { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--hc-rh) * .53); }
+    .hc-answer .hc-inner { width: min(1600px, calc(100% - 320px)); margin: 0 auto; }
+    .hc-thread { position: absolute; left: max(calc((100% - 1600px) / 2), 160px); top: calc(var(--hc-rh) * .482); z-index: 2; width: 1px; height: 0;
+      background: linear-gradient(var(--hc-accent), rgba(255, 74, 28, .1)); transition: height .3s cubic-bezier(.3,.7,.2,1); }
+    .hc.is-sent .hc-thread { height: calc(var(--hc-rh) * .045); }
+    .hc-think { display: flex; align-items: center; gap: 12px; color: #b89a91 !important; }
+    .hc-think .hc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hc-accent); box-shadow: 0 0 12px var(--hc-accent); }
+    .hc-bar { width: 72px; height: 2px; border-radius: 2px; background: #2a1712; overflow: hidden; }
+    .hc-bar i { display: block; height: 100%; width: 0; background: var(--hc-accent); }
+    .hc.is-thinking .hc-bar i { width: 100%; transition: width 1.1s cubic-bezier(.4,0,.2,1); }
+    .hc.is-found .hc-bar { display: none; }
+    .hc-think b { font-weight: 400; color: #fff; }
+    .hc-found { margin: 14px 0 0 -.05em; font: 700 clamp(80px, 8.4vw, 150px)/.95 var(--sans); letter-spacing: -.055em; color: #fff4ee; }
+    .hc-found b { color: var(--hc-accent); text-shadow: 0 0 30px rgba(255, 74, 28, .5); }
+    .hc-found small { margin-left: .5em; font: italic 300 .2em var(--sans); letter-spacing: 0; color: #8a6a62; vertical-align: .35em; }
+    .hc-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: 20px; }
+    .hc-who strong { font: 600 clamp(22px, 1.8vw, 30px) var(--sans); color: #fff; }
+    .hc-who span { font: 400 12px var(--mono); letter-spacing: .14em; color: #a5877e; }
+    .hc-who em { font-style: normal; font: 400 12px var(--mono); letter-spacing: .1em; color: #6f5048; }
+    .hc-desc { max-width: 620px; margin: 14px 0 26px; font: 400 clamp(14px, 1.05vw, 17px)/1.75 var(--sans); color: #b5a29c; }
+    .hc .home-actions .button-primary { background: #fff4ee; color: #120806; }
+    .hc-step { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
+    .hc-step.is-in { opacity: 1; transform: none; }
+    .hc.is-static :is(.hc-rig, .hc-rig *, .hc-step, .hc-thread, .hc-bar i, .hc-scribble path, .hc-hit) { transition: none !important; }
+    @media (max-width: 1440px) and (min-width: 901px) {
+      .hc-answer .hc-inner { width: min(1600px, calc(100% - 280px)); }
+      .hc-thread { left: 140px; }
+    }
+    @media (max-height: 820px) and (min-width: 901px) {
+      .hc-found { font-size: clamp(72px, 7vw, 118px); }
+      .hc-desc { margin: 10px 0 20px; }
+    }
+    @media (max-width: 900px) {
+      .home-hero.hc { --hc-gut: 24px; --hc-rw: calc((100vw - var(--hc-gut) * 2) / .7692); min-height: 100svh; }
+      .hc-rig { right: auto; left: calc(var(--hc-gut) - var(--hc-rw) * .1085); top: 84px; }
+      .hc-answer { top: calc(84px + var(--hc-rh) * .56); }
+      .hc-answer .hc-inner { width: calc(100% - var(--hc-gut) * 2); }
+      .hc-thread { left: var(--hc-gut); top: calc(84px + var(--hc-rh) * .482); }
+      .hc-vert, .hc-dim, .hc-send, .hc-found small, .hc-slab::before, .hc-slab::after { display: none; }
+      .hc-q { left: 6%; font-size: 4.05cqw; transform: translateY(-30%); }
+      .hc-state { left: 6.4%; top: 14%; }
+      .hc-found { font-size: clamp(64px, 19vw, 96px); }
+      .hc-giant { font-size: 30vw; }
+    }
+    @media (min-width: 621px) and (max-width: 900px) {
+      .home-hero.hc { --hc-gut: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hc-rig { animation: none; } }
+    .hc-shimmer { background: linear-gradient(90deg, #7a4a3e 0%, #fff1e6 50%, #7a4a3e 100%); background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent; animation: hc-sh 1.2s linear infinite; }
+    @keyframes hc-sh { to { background-position: -200% 0; } }
+    .hc-slab .hc-send { pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; appearance: none; }
+    .hc-slab .hc-send kbd { transition: background .35s ease, color .35s ease, border-color .35s ease, transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+    .hc-slab .hc-send:hover kbd { border-color: #fff; box-shadow: 0 0 14px rgba(255, 220, 200, .55); transform: translateY(-1px); }
+    .hc-slab .hc-send:active kbd { transform: scale(.94); }
+    .hc-slab .hc-send:focus-visible { outline: 1px solid #fff; outline-offset: 4px; border-radius: 6px; }
+    .hc.is-replay .hc-found { animation: hc-pop .7s cubic-bezier(.2,.9,.2,1.15); }
+    @keyframes hc-pop { 0% { opacity: 0; transform: translateY(14px) scale(.98); } 100% { opacity: 1; transform: none; } }
+    @media (max-width: 900px) {
+      .home-hero.hc { min-height: 0; }
+      .hc-answer { position: relative; top: auto; padding-top: calc(84px + var(--hc-rh) * .56); padding-bottom: calc(30vw * .9 + 40px); }
+      .hc-giant { bottom: -.16em; }
+    }
+    .hc-found { font-size: clamp(64px, 6.1vw, 112px); }
+    .hc-who { margin-top: 12px; row-gap: 10px; }
+    .hc-who strong { font: 700 clamp(34px, 3.1vw, 56px)/1 var(--sans); letter-spacing: -.035em; color: #fff; margin-right: 6px; }
+    .hc-who span { font: 400 12px var(--mono); letter-spacing: .14em; color: #c9ada4; }
+    .hc-who em { flex-basis: 100%; }
+    @media (max-height: 820px) and (min-width: 901px) {
+      .hc-found { font-size: clamp(58px, 5.4vw, 98px); }
+      .hc-who strong { font-size: clamp(32px, 2.8vw, 50px); }
+    }
+    @media (max-width: 900px) {
+      .hc-found { font-size: clamp(52px, 15vw, 74px); }
+      .hc-who strong { font-size: clamp(30px, 8vw, 40px); }
+    }
+    .hc-who { margin-top: clamp(20px, 2.2vw, 34px); }
+    .hc-name { position: relative; display: inline-block; }
+    .hc-dot { position: relative; display: inline-block; }
+    .hc-scribble {
+      position: absolute; width: 1.5em; height: 1.125em; left: calc(50% - 1.5em * 97 / 120 - 3px); top: calc(100% - .08em - 3px); overflow: visible; pointer-events: none;
+      stroke: #ff6a3a; stroke-width: 2.6; filter: drop-shadow(0 0 6px rgba(255, 74, 28, .45));
+    }
+    .hc-scribble path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .hc.is-found .hc-scribble-line { stroke-dashoffset: 0; transition: stroke-dashoffset .6s cubic-bezier(.6, 0, .3, 1) .25s; }
+    .hc.is-found .hc-scribble-head { stroke-dashoffset: 0; transition: stroke-dashoffset .22s ease-out .8s; }
+    @media (max-width: 900px) {
+      .hc-scribble { stroke-width: 2.2; }
+    }
+    .hc-who strong { flex-basis: 100%; }
+    .hc-who { row-gap: 12px; }
+    @media (min-width: 901px) {
+      .home-hero.hc {
+        --hc-ah: 380px;
+        --hc-avail: max(100svh, 520px);
+        --hc-pad: clamp(56px, 9svh, 110px);
+        --hc-tl: max((100vw - 1600px) / 2, 140px);
+        --hc-rh: min(
+          min(100vw, 160svh) * .625,
+          max((var(--hc-avail) - var(--hc-ah) - var(--hc-pad) - 100px) / .366, 30vw)
+        );
+        --hc-rw: calc(var(--hc-rh) / .625);
+        --hc-rt: calc(6px + max(100px - var(--hc-rh) * .164, min(0px, var(--hc-avail) - var(--hc-ah) - var(--hc-pad) - var(--hc-rh) * .53)));
+        min-height: var(--hc-avail);
+      }
+      .home-hero.hc {
+        --hc-rl: calc(var(--hc-tl) - var(--hc-rw) * .1085);
+        --hc-ex: max(0px, 100vw - var(--hc-rl) - var(--hc-rw));
+      }
+      .hc-rig { top: var(--hc-rt); right: auto; left: var(--hc-rl); }
+      .hc-q { left: calc(var(--hc-rw) * .0446); font-size: calc(var(--hc-rw) * .0385 + 2px); text-shadow: 0 0 calc(var(--hc-rw) * .016) rgba(255, 180, 150, .6), 0 0 2px rgba(255, 255, 255, .9); }
+      .hc-state, .hc-send { left: calc(var(--hc-rw) * .0477); font-size: max(9px, var(--hc-rw) * .0078) !important; }
+      .hc-dim { font-size: max(8px, var(--hc-rw) * .0062) !important; }
+      .hc-answer { top: calc(var(--hc-rt) + var(--hc-rh) * .53); }
+      .hc-thread { top: calc(var(--hc-rt) + var(--hc-rh) * .482); }
+      .hc-who strong { flex-basis: auto; margin-right: 0; }
+      .hc-who span { margin-left: 22px; }
+      .hc-who em { flex-basis: 100%; }
+    }
+    @media (min-width: 1441px) { .home-hero.hc { --hc-tl: max((100vw - 1600px) / 2, 160px); } }
+    @media (max-height: 760px) and (min-width: 901px) {
+      .hc-found { font-size: clamp(50px, 4.8vw, 80px); }
+      .hc-who { margin-top: 18px; row-gap: 8px; }
+      .hc-who strong { font-size: clamp(28px, 2.5vw, 42px); }
+      .hc-desc { margin: 8px 0 16px; font-size: 14px; line-height: 1.6; }
+      .home-hero.hc { --hc-pad: clamp(36px, 7svh, 52px); }
+    }
+    .hc-vert { white-space: nowrap; }
+    @media (max-height: 640px) and (min-width: 901px) { .hc-vert { display: none; } }
+    @media (max-height: 600px) and (min-width: 901px) { .hc-desc { display: none; } .hc .home-actions { margin-top: 18px; } }
+    .hc { --hc-ex: 0px; }
+    .hc-rig { width: calc(var(--hc-rw) + var(--hc-ex)); }
+    .hc-photo { background: none; }
+    .hc-photo i { position: absolute; top: 0; height: 100%; background-image: url(assets/cover/hand.webp), var(--hand-preview); background-repeat: no-repeat; }
+    .hc-p1 { left: 0; width: calc(var(--hc-rw) * .3 + 1px); background-size: var(--hc-rw) 100% !important; background-position: 0 0 !important; }
+    .hc-p2 { left: calc(var(--hc-rw) * .3); width: calc(var(--hc-rw) * .2 + var(--hc-ex) + 1px);
+      background-size: calc(var(--hc-rw) + var(--hc-ex) * 5) 100% !important;
+      background-position: calc(var(--hc-rw) * -.3 - var(--hc-ex) * 1.5) 0 !important; }
+    .hc-p3 { left: calc(var(--hc-rw) * .5 + var(--hc-ex)); width: calc(var(--hc-rw) * .5); background-size: var(--hc-rw) 100% !important; background-position: calc(var(--hc-rw) * -.5) 0 !important; }
+    .hc-slab, .hc-dim { left: calc(var(--hc-rw) * .1085); width: calc(var(--hc-rw) * .7692 + var(--hc-ex)); }
+    .hc-step { opacity: 0; transform: translateY(10px); filter: blur(6px);
+      transition: opacity .9s cubic-bezier(.22, .61, .36, 1), transform 1s cubic-bezier(.16, 1, .3, 1), filter .9s cubic-bezier(.22, .61, .36, 1); }
+    .hc-step.is-in { opacity: 1; transform: none; filter: none; }
+    .hc.is-replay .hc-found { animation: none; }
+    .hc.is-found .hc-scribble-line { transition: stroke-dashoffset .8s cubic-bezier(.6, 0, .3, 1) .55s; }
+    .hc.is-found .hc-scribble-head { transition: stroke-dashoffset .26s ease-out 1.3s; }
+    .hc.is-typing [data-hc-state]::after {
+      content: ""; display: inline-block; width: .42em; height: .42em; margin: 0 1.5em 0 .75em; border-radius: 50%; vertical-align: .1em;
+      animation: hc-typing 1.05s ease-in-out infinite;
+    }
+    @keyframes hc-typing {
+      0%, 100% { background: #fff; box-shadow: .72em 0 0 rgba(255, 255, 255, .28), 1.44em 0 0 rgba(255, 255, 255, .28); }
+      33%      { background: rgba(255, 255, 255, .28); box-shadow: .72em 0 0 #fff, 1.44em 0 0 rgba(255, 255, 255, .28); }
+      66%      { background: rgba(255, 255, 255, .28); box-shadow: .72em 0 0 rgba(255, 255, 255, .28), 1.44em 0 0 #fff; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hc.is-typing [data-hc-state]::after { animation: none; background: #fff; } }
+    .view-home, body[data-route="home"] .site-header {
+      --g-fill: linear-gradient(140deg, rgba(255, 150, 110, .13) 0%, rgba(255, 74, 28, .06) 36%, rgba(24, 8, 5, .42) 100%);
+      --g-base: linear-gradient(#0b0605, #0b0605);
+      --g-rim: linear-gradient(135deg, rgba(255, 214, 190, .62) 0%, rgba(255, 120, 70, .32) 22%, rgba(255, 255, 255, .05) 52%, rgba(255, 90, 40, .22) 80%, rgba(255, 176, 64, .5) 100%);
+      --g-rim-hot: linear-gradient(135deg, rgba(255, 230, 210, .9) 0%, rgba(255, 120, 70, .6) 24%, rgba(255, 255, 255, .08) 52%, rgba(255, 90, 40, .4) 80%, rgba(255, 190, 90, .8) 100%);
+      --g-shadow: inset 0 1px 0 rgba(255, 232, 214, .3), inset 0 -20px 40px -30px rgba(255, 90, 40, .35), 0 24px 60px -28px rgba(255, 74, 28, .45);
+      --g-shadow-hot: inset 0 1px 0 rgba(255, 240, 226, .45), inset 0 -24px 48px -28px rgba(255, 90, 40, .5), 0 0 0 1px rgba(255, 120, 70, .08), 0 30px 80px -26px rgba(255, 74, 28, .7);
+    }
+    .view-home .home-works .case-entry .entry-icon.entry-icon {
+      border: 1px solid transparent; border-radius: 14px;
+      background: linear-gradient(140deg, rgba(255, 150, 110, .2), rgba(255, 74, 28, .06) 50%, rgba(20, 6, 4, .5)) padding-box, var(--g-base) padding-box, var(--g-rim) border-box;
+      box-shadow: inset 0 1px 0 rgba(255, 232, 214, .3), 0 8px 20px -10px rgba(255, 74, 28, .6);
+    }
+    .view-home .home-works .entry-own {
+      border-radius: 999px; border: 1px solid rgba(255, 150, 110, .35);
+      background: linear-gradient(140deg, rgba(255, 120, 70, .22), rgba(255, 74, 28, .06)); box-shadow: inset 0 1px 0 rgba(255, 232, 214, .25);
+    }
+    .view-home .button {
+      --edge-proximity: 0; --cursor-angle: 45deg; --edge-sensitivity: 18;
+      --border-radius: 999px; --glow-padding: 26px;
+      --glow-color: hsl(18deg 100% 74% / 100%); --glow-color-60: hsl(18deg 100% 74% / 60%); --glow-color-50: hsl(18deg 100% 74% / 50%);
+      --glow-color-40: hsl(18deg 100% 74% / 40%); --glow-color-30: hsl(18deg 100% 74% / 30%); --glow-color-20: hsl(18deg 100% 74% / 20%); --glow-color-10: hsl(18deg 100% 74% / 10%);
+      position: relative; overflow: visible; isolation: isolate;
+      border-radius: 999px; border: 1px solid transparent;
+      box-shadow: var(--g-shadow);
+      -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+      transition: transform .6s cubic-bezier(.2,.8,.2,1), box-shadow .6s ease;
+    }
+    .view-home .button > :not(.case-glow) { position: relative; z-index: 2; }
+    .view-home .button .case-glow {
+      position: absolute; inset: calc(var(--glow-padding) * -1); z-index: 1; display: block; pointer-events: none;
+      border-radius: calc(var(--glow-padding) + 999px);
+      opacity: calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity)));
+      mix-blend-mode: plus-lighter;
+      -webkit-mask-image: conic-gradient(from var(--cursor-angle) at center, #000 2.5%, transparent 12%, transparent 88%, #000 97.5%);
+      mask-image: conic-gradient(from var(--cursor-angle) at center, #000 2.5%, transparent 12%, transparent 88%, #000 97.5%);
+      transition: opacity .45s ease-out;
+    }
+    .view-home .button .case-glow::before {
+      content: ""; position: absolute; inset: var(--glow-padding); border-radius: 999px;
+      box-shadow:
+        inset 0 0 0 1px var(--glow-color), inset 0 0 1px var(--glow-color-60), inset 0 0 3px var(--glow-color-50),
+        inset 0 0 6px var(--glow-color-40), inset 0 0 14px var(--glow-color-30), inset 0 0 22px 2px var(--glow-color-20),
+        0 0 1px var(--glow-color-60), 0 0 3px var(--glow-color-50), 0 0 6px var(--glow-color-40),
+        0 0 14px var(--glow-color-30), 0 0 22px 2px var(--glow-color-20), 0 0 36px 2px var(--glow-color-10);
+    }
+    .view-home .button:not(:hover) .case-glow { opacity: 0; }
+    .view-home .button:hover { transform: translate3d(0, -4px, 0); }
+    .view-home .button b { display: inline-block; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+    .view-home .button.button-primary:hover b { transform: translateY(2px); }
+    .view-home .button.button-quiet:hover b { transform: translateX(4px); }
+    .view-home .button.button-primary,
+    .view-home .hc .home-actions .button-primary {
+      color: #fff;
+      background: linear-gradient(140deg, rgba(255, 110, 60, .9), rgba(255, 74, 28, .78) 45%, rgba(200, 40, 12, .85)) padding-box, var(--g-rim-hot) border-box;
+      box-shadow: inset 0 1px 0 rgba(255, 236, 220, .55), inset 0 -12px 24px -14px rgba(120, 20, 4, .6), 0 18px 44px -16px rgba(255, 74, 28, .6);
+    }
+    .view-home .button.button-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 236, 220, .6), inset 0 -12px 24px -14px rgba(120, 20, 4, .55), 0 26px 56px -18px rgba(255, 74, 28, .8); }
+    .view-home .button.button-primary small, .view-home .button.button-primary b { color: rgba(255, 244, 236, .82); }
+    .view-home .button.button-quiet { color: #fbe9e2; background: var(--g-fill) padding-box, linear-gradient(rgba(12, 6, 5, .55), rgba(12, 6, 5, .55)) padding-box, var(--g-rim) border-box; }
+    .view-home .button.button-quiet:hover { box-shadow: var(--g-shadow), 0 22px 50px -22px rgba(255, 74, 28, .5); }
+    @media (max-width: 900px) {
+    }
+    .site-header .wordmark i { background: #ff4a1c; box-shadow: 0 0 14px rgba(255, 74, 28, .9); }
+    .site-header .global-nav {
+      gap: 4px; padding: 5px; border: 1px solid transparent; border-radius: 999px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 50%, rgba(10, 8, 8, .4)) padding-box,
+                  linear-gradient(135deg, rgba(255, 236, 226, .38), rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, .04) 60%, rgba(255, 140, 90, .3)) border-box;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 14px 34px -18px rgba(0, 0, 0, .8);
+      -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+    }
+    .site-header .global-nav a,
+    .site-header .global-nav .nav-featured,
+    .site-header .global-nav a:hover,
+    .site-header .global-nav .nav-featured:hover,
+    .site-header .global-nav a.active,
+    .site-header .global-nav .nav-featured.active {
+      border-color: transparent; border-radius: 999px; transform: none;
+      transition: background-color .45s cubic-bezier(.2,.8,.2,1), color .45s ease, box-shadow .45s ease;
+    }
+    .site-header .global-nav a,
+    .site-header .global-nav .nav-featured { color: rgba(235, 228, 224, .62); background-color: transparent; box-shadow: none; }
+    .site-header .global-nav a small,
+    .site-header .global-nav .nav-featured small { color: rgba(235, 228, 224, .4); transition: color .45s ease; }
+    .site-header .global-nav .nav-featured b { color: rgba(235, 228, 224, .5); transition: color .45s ease; }
+    .site-header .global-nav a:hover,
+    .site-header .global-nav .nav-featured:hover,
+    .site-header .global-nav a.active,
+    .site-header .global-nav .nav-featured.active {
+      color: #140806; background-color: rgba(255, 246, 240, .97);
+      box-shadow: inset 0 1px 0 #fff, 0 6px 20px -8px rgba(0, 0, 0, .5);
+    }
+    .site-header .global-nav a:hover small, .site-header .global-nav a.active small,
+    .site-header .global-nav .nav-featured:hover small, .site-header .global-nav .nav-featured.active small { color: #ff4a1c; }
+    .site-header .global-nav a:hover b, .site-header .global-nav a.active b,
+    .site-header .global-nav .nav-featured:hover b, .site-header .global-nav .nav-featured.active b { color: #e0401a; }
+    .site-header .global-nav a:hover span, .site-header .global-nav a.active span,
+    .site-header .global-nav .nav-featured:hover span, .site-header .global-nav .nav-featured.active span { opacity: 1; }
+    @media (max-width: 900px) {
+      .site-header .global-nav a::after, .site-header .global-nav .nav-featured:not(.active)::after { color: rgba(235, 228, 224, .7); transition: color .45s ease; }
+      .site-header .global-nav a:hover::after, .site-header .global-nav a.active::after,
+      .site-header .global-nav .nav-featured:hover::after, .site-header .global-nav .nav-featured.active::after,
+      .site-header .global-nav .nav-featured:not(.active):hover::after { color: #140806; }
+    }
+    @media (max-width: 620px) {
+      .site-header .global-nav { gap: 2px; padding: 3px; align-self: center; height: auto; }
+      .site-header .global-nav a,
+      .site-header .global-nav .nav-featured,
+      .site-header .global-nav a.active,
+      .site-header .global-nav .nav-featured.active { min-height: 30px; height: 30px; padding: 0 10px; }
+      .site-header .global-nav a::after,
+      .site-header .global-nav .nav-featured::after { font-size: 11px; }
+    }
+    .hc-photo { --hand-preview: url("data:image/webp;base64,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"); }
     html:not(.styles-ready) .view:not(.is-active) { display: none; }
     html:not(.styles-ready) .page-wrap { max-width: 1200px; margin: auto; padding: 32px 24px; }
-    html:not(.styles-ready) .site-header { display: flex; flex-wrap: wrap; gap: 20px; padding: 20px 24px; }
-    html:not(.styles-ready) .wordmark > *, html:not(.styles-ready) .global-nav a { margin-right: 12px; }
-    html:not(.styles-ready) .home-hero { min-height: 75vh; padding-top: 8vh; }
-    html:not(.styles-ready) .display-title { font-size: clamp(40px, 7vw, 100px); line-height: 1.15; }
-    html:not(.styles-ready) .warp-text-fallback > * { display: block; }
-    html:not(.styles-ready) .home-actions { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 28px; }
-    html:not(.styles-ready) .case-entry { display: block; margin: 32px 0; }
-    html:not(.styles-ready) img, html:not(.styles-ready) video { max-width: 100%; height: auto; }
-    html:not(.styles-ready) svg { width: 24px; height: 24px; }
-    html:not(.styles-ready) .home-visual, html:not(.styles-ready) .case-floating-back, html:not(.styles-ready) .image-lightbox { display: none; }
-    html:not(.app-ready) .view.is-active .reveal:not(.case-topbar) { opacity: 1 !important; transform: none !important; filter: none !important; }
-    html:not(.app-ready) .case-topbar.reveal { opacity: 0 !important; transform: translateY(-10px) !important; filter: none !important; pointer-events: none !important; }
+    html:not(.styles-ready) .case-entry { display: block; padding: 24px; margin: 24px 0; border: 1px solid #49342a; border-radius: 24px; }
+    html:not(.styles-ready) .case-entry > p, html:not(.styles-ready) .page-subtitle { color: #baa8a0; font-size: 15px; line-height: 1.8; }
+    html:not(.styles-ready) .home-works :is(.index-title-en, .index-signature, .micro-copy, .eyebrow, .entry-number, .entry-main small, .home-role-note ~ .home-role-note, .entry-visual:not(.entry-visual-image)) { display: none; }
+    html:not(.styles-ready) .home-role-note { font-size: 13px; color: #baa8a0; }
+    html:not(.styles-ready) .entry-visual-image > * { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; margin: 20px 0; }
+    html:not(.styles-ready) .home-works .page-title { font-size: 36px; margin: 0 0 24px; }
+    html:not(.styles-ready) .home-works .entry-icon { display: grid; width: 38px; height: 38px; place-items: center; }
+    html:not(.styles-ready) .career-scene { display: none; }
+    html:not(.styles-ready) :is(img,video) { max-width: 100%; height: auto; }
+    html:not(.styles-ready) :is(.home-works, .case-view) svg { width: 24px; height: 24px; fill: none; stroke: currentColor; }
+    html:not(.styles-ready) .case-view video[data-media-poster] { width: 100%; aspect-ratio: 16 / 9; }
+    html:not(.styles-ready) :is(.case-floating-back,.image-lightbox,.case-glow,.case-topbar,.cursor-glow,.ambient-grain) { display: none; }
+    html:not(.styles-ready) .case-view .page-wrap { padding-top: 96px; }
+    html:not(.styles-ready) :is(.home-works, .home-career) { padding-top: 50px; }
+    html:not(.styles-ready) .home-hero .button { border-radius: 999px; }
+    html:not(.styles-ready) .site-header { background: rgba(7, 7, 7, .8); }
+    @media (min-width: 901px) { html:not(.app-ready) .hc-who span { margin-left: 12em; } }
+    @media (max-width: 360px) and (max-height: 620px) { .hc .home-actions { margin-top: 14px; } }
+    /* Embedded previews stay visible while the selected work downloads. */
+    img[data-preview] { background-position: center; background-size: cover; background-repeat: no-repeat; }
+    img[data-preview]:not([src]), img[data-preview][aria-busy="true"] { color: transparent; }
+    .media-feedback-host:has(img[data-preview]) .media-feedback[data-state="loading"] { animation: preview-status 0s 1.5s backwards; }
+    @keyframes preview-status { from { opacity: 0; } }
+    video[data-film] + .film-play:disabled { background: center / cover no-repeat; cursor: wait; z-index: 2; }
+    .film-play:disabled::before, .film-play:disabled::after { display: none; }
     html:not(.app-ready) .warp-text-fallback { opacity: 1 !important; visibility: visible !important; }
   </style>
   <script>
@@ -45,10 +666,6 @@
         hand.href = 'assets/cover/hand.webp';
         document.head.append(hand);
       }
-      window.styleFallbackTimer = window.setTimeout(() => {
-        const sheet = document.getElementById('main-styles');
-        if (sheet && !document.documentElement.classList.contains('styles-ready')) sheet.media = 'print';
-      }, 1800);
     })();
   </script>
   <style>
@@ -88,19 +705,20 @@
     }
     .film-play:focus-visible { outline: 3px solid white; outline-offset: -4px; }
   </style>
-  <link rel="stylesheet" href="fonts.css?v=370" />
-  <link id="main-styles" rel="stylesheet" href="study.css?v=370" onload="clearTimeout(window.styleFallbackTimer);this.media='all';document.documentElement.classList.add('styles-ready')" onerror="this.dataset.failed='true'" />
-  <link rel="stylesheet" href="release.css?v=361" />
-  <link rel="stylesheet" href="assets/agent-island-v2/island.css?v=361" />
-  <link rel="stylesheet" href="assets/ai-call/ai-call.css?v=381" />
-  <link rel="stylesheet" href="assets/studio-flow/studio-flow.css?v=15" />
-  <link rel="stylesheet" href="assets/lucent/lucent.css?v=14" />
-  <link rel="stylesheet" href="assets/lucent/home.css?v=6" />
-  <link rel="stylesheet" href="assets/cover/cover.css?v=368-1128b" />
-  <link rel="stylesheet" href="assets/cover/home-theme.css?v=368-1128b" />
-  <link rel="stylesheet" href="assets/cover/glass.css?v=368-1128b" />
-  <link rel="stylesheet" href="assets/cover/round.css?v=368-1128b" />
-  <link rel="stylesheet" href="assets/cover/chrome.css?v=368-1128b" />
+  <link rel="preload" as="style" href="study.css?v=370" fetchpriority="high" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="fonts.css?v=370" />
+  <link id="main-styles" rel="stylesheet" media="print" fetchpriority="high" href="study.css?v=370" onload="this.media='all';document.documentElement.classList.add('styles-ready')" onerror="this.dataset.failed='true'" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="release.css?v=361" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/agent-island-v2/island.css?v=361" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/ai-call/ai-call.css?v=381" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/studio-flow/studio-flow.css?v=15" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/lucent/lucent.css?v=14" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/lucent/home.css?v=6" />
+
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/cover/home-theme.css?v=368-1128b" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/cover/glass.css?v=368-1128b" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/cover/round.css?v=368-1128b" />
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="assets/cover/chrome.css?v=368-1128b" />
   <script>
     (function () {
       if (location.origin !== 'https://bill-fei.github.io' || !/^\/bill-portfolio(?:\/|$)/.test(location.pathname)) return;
@@ -247,8 +865,8 @@
       if (document.readyState === 'loading') on(document, 'DOMContentLoaded', start); else start();
     })();
   </script>
-  <script defer fetchpriority="high" src="study.js?v=370" onerror="this.dataset.failed='true'"></script>
-  <script defer src="assets/cover/cover.js?v=368-1128b"></script>
+  <script defer fetchpriority="high" src="study.js?v=371" onerror="this.dataset.failed='true'"></script>
+  <script defer src="assets/cover/cover.js?v=371"></script>
   <style id="ai-walkie-timeline">
     .walkie-story {
       --walkie-mark: #efb48c;
@@ -341,8 +959,23 @@
       .walkie-subtitle strong { display: block; }
     }
   </style>
+  <noscript>
+    <link rel="stylesheet" href="fonts.css?v=370" />
+    <link rel="stylesheet" href="study.css?v=370" />
+    <link rel="stylesheet" href="release.css?v=361" />
+    <link rel="stylesheet" href="assets/agent-island-v2/island.css?v=361" />
+    <link rel="stylesheet" href="assets/ai-call/ai-call.css?v=381" />
+    <link rel="stylesheet" href="assets/studio-flow/studio-flow.css?v=15" />
+    <link rel="stylesheet" href="assets/lucent/lucent.css?v=14" />
+    <link rel="stylesheet" href="assets/lucent/home.css?v=6" />
+    <link rel="stylesheet" href="assets/cover/home-theme.css?v=368-1128b" />
+    <link rel="stylesheet" href="assets/cover/glass.css?v=368-1128b" />
+    <link rel="stylesheet" href="assets/cover/round.css?v=368-1128b" />
+    <link rel="stylesheet" href="assets/cover/chrome.css?v=368-1128b" />
+  </noscript>
 </head>
 <body>
+  <script>document.body.dataset.route = document.documentElement.dataset.initialView;</script>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="ac-grad" gradientUnits="userSpaceOnUse" x1="2.575" y1="0" x2="23.635" y2="0"><stop offset="0" stop-color="#08C29E"/><stop offset="1" stop-color="#2B87EB"/></linearGradient></defs><symbol id="ac-glyph" viewBox="2.575 3.775 21.06 14.85"><g fill="none" stroke="url(#ac-grad)" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2.05" d="M3.6 9.1h4.5l5.5 8.5h4"/><path stroke-width="2.05" d="M13.1 9.1h4.5"/><path stroke-width="1.31" d="M19.4 6.6a4.2 4.2 0 0 1 0 5"/><path stroke-width="1.31" d="M21.6 4.8a7.4 7.4 0 0 1 0 8.6"/></g></symbol><symbol id="ac-glyph-line" viewBox="2.575 3.775 21.06 14.85"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.95"><path d="M3.6 9.1h4.5l5.5 8.5h4"/><path d="M13.1 9.1h4.5"/><path d="M19.4 6.6a4.2 4.2 0 0 1 0 5"/><path d="M21.6 4.8a7.4 7.4 0 0 1 0 8.6"/></g></symbol><symbol id="sf-glyph-line" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="4.8" rx="2.4"/><rect x="4.5" y="15.2" width="15" height="4.8" rx="2.4"/><path d="M6.8 8.3 17.2 15.7"/></g></symbol></svg>
   <noscript><style>.view{display:block!important}.reveal{opacity:1!important;transform:none!important;filter:none!important}.warp-text-fallback{opacity:1!important;visibility:visible!important}</style><p class="noscript-notice">当前浏览器未启用 JavaScript，以下显示静态作品内容；启用后可使用案例导航、图片放大与演示交互。</p></noscript>
   <div class="ambient-grain" aria-hidden="true"></div>
@@ -350,7 +983,7 @@
   <header class="site-header">
     <a class="wordmark" href="#home" aria-label="王鹏飞作品集首页"><strong><span class="mobile-wordmark-prefix">AI Native 设计师 </span>王鹏飞</strong><span>BILL WANG</span><i></i><small>AI NATIVE EXPERIENCE DESIGN</small></a>
     <nav class="global-nav" aria-label="作品集主导航">
-      <a href="#home" data-route-link="home"><small>01</small><span>首页 HOME</span></a>
+      <a class="active" href="#home" data-route-link="home"><small>01</small><span>首页 HOME</span></a>
       <a href="#career" data-route-link="career"><small>02</small><span>履历 CAREER</span></a>
       <a class="nav-featured" href="#index" data-route-link="index"><small>03</small><span>精选作品 SELECTED WORK</span><b>↓</b></a>
     </nav>
@@ -361,14 +994,14 @@
 
   <main id="app" aria-live="polite">
     <section class="view view-home is-active" data-view="home">
-      <div class="home-hero hc" id="home-top" data-prompt="帮我找一个 AI Native 体验设计师">
+      <div class="home-hero hc is-lit is-sent is-thinking is-found" id="home-top" data-prompt="帮我找一个 AI Native 体验设计师">
       <div class="hc-giant" aria-hidden="true">AI <span>NATIVE</span></div>
       <div class="hc-rig" aria-hidden="true">
         <div class="hc-photo"><i class="hc-p1"></i><i class="hc-p2"></i><i class="hc-p3"></i></div>
         <div class="hc-dim hc-mono"><span>Prompt · frosted glass · #FF4A1C emissive · R140</span></div>
         <div class="hc-slab">
-          <div class="hc-state hc-mono"><i></i><span data-hc-state>HR · 正在输入</span></div>
-          <div class="hc-q"><span data-hc-q></span><span class="hc-caret"></span></div>
+          <div class="hc-state hc-mono"><i></i><span data-hc-state>HR · 已发送</span></div>
+          <div class="hc-q"><span data-hc-q>帮我找一个 AI Native 体验设计师</span><span class="hc-caret"></span></div>
           <button type="button" class="hc-send hc-mono" data-hc-send aria-label="重新发送，再演示一次"><kbd>↵ Enter</kbd><span>发送</span></button>
         </div>
       </div>
@@ -376,11 +1009,11 @@
       <div class="hc-thread" aria-hidden="true"></div>
       <div class="hc-answer">
         <div class="hc-inner">
-          <p class="hc-think hc-mono hc-step"><span class="hc-dot"></span><span data-hc-think>AI · 正在检索 10 年经历</span><span class="hc-bar"><i></i></span></p>
-          <h1 class="hc-found hc-step" aria-label="找到了：王鹏飞，AI Native 体验设计师">找到了<b class="hc-dot">。<svg class="hc-scribble" viewBox="0 0 120 90" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hc-scribble-line" pathLength="1" d="M97 3 C 113 17, 108 44, 84 57 C 66 67, 42 69, 17 62"/><path class="hc-scribble-head" pathLength="1" d="M31 52 C 25 56, 20 59, 16 62 C 21 65, 26 69, 31 74"/></svg></b><small>Found.</small></h1>
-          <div class="hc-who hc-step"><strong class="hc-name">王鹏飞</strong><span>BILL WANG · AI Native 体验设计师</span><em>10+ 年体验设计 · 7 个 AI 案例 · 11 项专利</em></div>
-          <p class="hc-desc hc-step">设计 AI 如何进入用户环境、如何与人协作，以及如何在产品系统中可靠运行。</p>
-          <div class="home-actions hc-step"><a class="button button-primary" href="#index"><span class="case-glow" aria-hidden="true"></span><span>浏览精选作品 <small>VIEW SELECTED WORKS</small></span><b>↓</b></a><a class="button button-quiet" href="#career"><span class="case-glow" aria-hidden="true"></span>了解我的经历 <b>→</b></a></div>
+          <p class="hc-think hc-mono hc-step is-in"><span class="hc-dot"></span><span data-hc-think>AI · <b>已找到 1 位匹配</b></span><span class="hc-bar"><i></i></span></p>
+          <h1 class="hc-found hc-step is-in" aria-label="找到了：王鹏飞，AI Native 体验设计师">找到了<b class="hc-dot">。<svg class="hc-scribble" viewBox="0 0 120 90" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hc-scribble-line" pathLength="1" d="M97 3 C 113 17, 108 44, 84 57 C 66 67, 42 69, 17 62"/><path class="hc-scribble-head" pathLength="1" d="M31 52 C 25 56, 20 59, 16 62 C 21 65, 26 69, 31 74"/></svg></b><small>Found.</small></h1>
+          <div class="hc-who hc-step is-in"><strong class="hc-name">王鹏飞</strong><span>BILL WANG · AI Native 体验设计师</span><em>10+ 年体验设计 · 7 个 AI 案例 · 11 项专利</em></div>
+          <p class="hc-desc hc-step is-in">设计 AI 如何进入用户环境、如何与人协作，以及如何在产品系统中可靠运行。</p>
+          <div class="home-actions hc-step is-in"><a class="button button-primary" href="#index"><span class="case-glow" aria-hidden="true"></span><span>浏览精选作品 <small>VIEW SELECTED WORKS</small></span><b>↓</b></a><a class="button button-quiet" href="#career"><span class="case-glow" aria-hidden="true"></span>了解我的经历 <b>→</b></a></div>
         </div>
       </div>
       </div>
@@ -448,6 +1081,7 @@
         </div>
       </div>
       </section>
+      <div id="index" aria-hidden="true"></div>
       <section class="home-works view-index" id="selected-works" aria-label="精选作品目录">
       <div class="page-wrap index-wrap">
         <div class="index-intro reveal">
@@ -468,8 +1102,8 @@
           <p class="micro-copy"><i></i><span>选择一个案例开始</span><b>从 AI presence 到 AI-generated UI，再到系统重构</b></p>
         </div>
           <div class="case-list">
-          <a class="case-entry case-blue reveal" href="#case-workflow" data-case="workflow"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3.5l1.7 6.8 5.8 3.7-5.8 3.7L16 24.5l-1.7-6.8L8.5 14l5.8-3.7L16 3.5Z"/><path d="M25.5 4.5v5M28 7h-5M6 21v4M8 23H4"/></svg></span><strong class="entry-number">01</strong><div class="entry-main"><small>TIANXI / AUI EXPERIENCE DESIGN · PHONE / PAD 已上线</small><h3>联想天禧 AUI 1.0 体验设计</h3></div><span class="home-role-note">ROLE · Phone / Pad 体验设计负责人</span><span class="home-role-note">定义 AUI 伴随态、主动服务分级、状态规则与跨端连续体验。</span><span class="home-role-note home-key-note">核心判断 · 让 AI 进入当前任务，而不是把用户带离任务。</span><p>从问题出发定义 AUI，把 AI 能力转化为可感知、可控、连续的系统体验。</p><span class="entry-visual entry-visual-image" aria-hidden="true"><video muted loop playsinline preload="none" data-media-poster="assets/video/aui-effect-showcase-poster-preview.webp" data-ai-loop="assets/video/aui-effect-showcase-mobile.mp4"></video></span><span class="entry-link">查看案例 <b>→</b></span></a>
-          <a class="case-entry case-lucent reveal" href="#case-lucent" data-case="lucent"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5"/><path d="M16 10a6 6 0 0 1 6 6"/></svg></span><strong class="entry-number">02</strong><div class="entry-main"><small>TIANXI / AUI 2.0 VISUAL UPGRADE · 视觉语言</small><h3>流光体 · AUI 2.0 视觉升级</h3></div><span class="home-role-note">ROLE · 概念、关键视觉与规范</span><span class="home-role-note">从品牌光球推导出一圈光，定下色彩、字体、光边构造、动效与材质。</span><span class="home-role-note home-key-note">核心判断 · 不做形象，只留一圈光，让智能被看见。</span><p>一套光、玻璃与胶囊的视觉语言，贯穿天禧全场景。</p><span class="entry-visual entry-visual-image" aria-hidden="true"><img data-media-src="assets/lucent/card-cover-pdf.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" /></span><span class="entry-link">查看案例 <b>→</b></span></a>
+          <a class="case-entry case-blue reveal" href="#case-workflow" data-case="workflow"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3.5l1.7 6.8 5.8 3.7-5.8 3.7L16 24.5l-1.7-6.8L8.5 14l5.8-3.7L16 3.5Z"/><path d="M25.5 4.5v5M28 7h-5M6 21v4M8 23H4"/></svg></span><strong class="entry-number">01</strong><div class="entry-main"><small>TIANXI / AUI EXPERIENCE DESIGN · PHONE / PAD 已上线</small><h3>联想天禧 AUI 1.0 体验设计</h3></div><span class="home-role-note">ROLE · Phone / Pad 体验设计负责人</span><span class="home-role-note">定义 AUI 伴随态、主动服务分级、状态规则与跨端连续体验。</span><span class="home-role-note home-key-note">核心判断 · 让 AI 进入当前任务，而不是把用户带离任务。</span><p>从问题出发定义 AUI，把 AI 能力转化为可感知、可控、连续的系统体验。</p><span class="entry-visual entry-visual-image" aria-hidden="true"><video style="background-image:url(data:image/webp;base64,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);background-size:cover;background-position:center" muted loop playsinline preload="none" data-media-poster="assets/video/aui-effect-showcase-poster-preview.webp" data-ai-loop="assets/video/aui-effect-showcase-mobile.mp4"></video></span><span class="entry-link">查看案例 <b>→</b></span></a>
+          <a class="case-entry case-lucent reveal" href="#case-lucent" data-case="lucent"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5"/><path d="M16 10a6 6 0 0 1 6 6"/></svg></span><strong class="entry-number">02</strong><div class="entry-main"><small>TIANXI / AUI 2.0 VISUAL UPGRADE · 视觉语言</small><h3>流光体 · AUI 2.0 视觉升级</h3></div><span class="home-role-note">ROLE · 概念、关键视觉与规范</span><span class="home-role-note">从品牌光球推导出一圈光，定下色彩、字体、光边构造、动效与材质。</span><span class="home-role-note home-key-note">核心判断 · 不做形象，只留一圈光，让智能被看见。</span><p>一套光、玻璃与胶囊的视觉语言，贯穿天禧全场景。</p><span class="entry-visual entry-visual-image" aria-hidden="true"><img data-preview style="background-image:url(data:image/webp;base64,UklGRuwEAABXRUJQVlA4IOAEAAAQIACdASqwAGMAPt1gq1AopTaiplIswtAbiUAaNK4e/776tvfz7ySfXWPHru+sZmO/lpt0XDocwyNNABrXTHFzR1H3Mff74vwTAzcxOTT6/MqunF8yk1XXuk3zfU7riuxxhV/RtTAfgx8YTPzuLxSPd9uOVNUFilPXRcVaIkxqi//spG6pskU5k8b4H1m5trRjkc0eE4jFoD6bXjga7RWZfcKQbM9ffDowOp59HBPQdPinkgvT7i//OXomlqQS1t3mhNxmdi3hx25J9pvp9FzBvMhQC9dxAcNGgGlY1hjaKCUfqDJj4moSjWsLLkKKcwiQ30NttotO7gEGCjoTKSHll6qgi1rfI7EAAP76XvB+uPv6aKoy1ZgvrArwiGjI37SDMGr6XAZ86orK9VeMWrgDoz79wgy71UEWR31H4Rvnr0a6lKlSALIJf1XX8GzDMZfh0DY8zGG+5OvPdyrWCRaWWLUXDrntPkjutBaUbmyicZAumwJpO8z595DqpCvRgC73r3TGgrD8wnq/2P9YS0VR3tEmCYgSCMiqdQQypn0hfUHiwZz98CnQVhhEtiFdJnm54M7XW8BSHrZ1ljq2oMU8oSpBR55BJurxx6BbH2eAHE4MWgUX+nEKOHhj2Oi8QLxQUgK0buoFCkUAt0AX+fOm5zn3MarKft6grqstP197SqbsYiX4/mAeFvWeRGskQyv1xnx/jQrjl+lf9En4rw7eDtWlE5Mob2LI5Rj5mm0x/El7ml6zpEdtJW2vrJZeWB6SogGIpE+n8Oyzr2RoA26Tq4ajICrMI4mJxpE9sCJeanUCtoviP26Fd3KjSbAjvlPWx3jUXVvm+1K57/2WmSby0akJhap0jt8x/ulOsKg56j7zPLyBUE+SIwHDyb7Auf5LSMssrdo3XmUOgAQ818CCbVMyFkAKWXJKuQHio/nN/C7/IRXplaYV7uFPiJ/qb7rF3jrhKDzp+Q/SDj7A+xAaDLw+Udlt+jPAFc9vGTajlvkZfop7w24dsQKbpysCd2zRyx4hpUUrBaxP5+4utnmi0il2L+XvdhFbhR8tdj60fGaIUnlTMDuuViQ86ra28Wnf9j6Htr/xMASmUzxuVdekUnq3puezKJLU5KxOTU13hbwD+aAey+Zzb11SXNPL1bSx0+t2XrnCS5RG1VfzWV/5aRNVDSTsFwt/iaeqhcgZdLV+0JnwmJnQ8+StjM2uFlwhrm/NSfNnCHrrknTgc3CPu1FvQj0GWDIUNL/W9u6pe5/3WyZklmVP5FLPMvdfve7sbuj+WhkgT8FtSFGCjFpODUBLm8M6Q0vzCY+Ac4SNsIDgjTOnyONwYZ5tngXOFeXaxMU7Qci2LQdH38Yil0svdCXhX12Bt71/rRGziKhE6Q+Jv0fGa+crfuRkGJdOkKGDqbR5e3tQNasuAvA7ad4Xf7cWdZ6u0pv9+cwC0g/S/ggf5UdKgnsPIXGBfNTuAwXJHKuHYl9WQbED5gijgI/kP0sEk/A0RPuShlcUmKVjzB9u7JSqnkv8Txv6Iy9tQanEhv+T6uOPABmfASK99V/oCEvDJmGLEJ45i3vKZVbAqhbESxq0RNjS/kDpcm8aYGAhio4Mg0toPT4Yg0aUlrQMev7cbhFTOceu423mumE5x9U8o4Yq4dZSijzcDYtaAAA=)" data-media-src="assets/lucent/card-cover-pdf.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" /></span><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-purple reveal" href="#case-paradigm" data-case="paradigm"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m11.5 8-7 8 7 8M20.5 8l7 8-7 8M18.5 5 13.5 27"/></svg></span><strong class="entry-number">02</strong><div class="entry-main"><small>TIANXI / 生成式 UI · AGENT-TO-UI · 设计与运行时验证</small><h3>联想天禧生成式 UI</h3></div><span class="home-role-note">ROLE · 创新业务设计牵头</span><span class="home-role-note">负责设计规则转译、A2UI 组件能力、Agent-to-UI 逻辑与跨团队推进。</span><span class="home-role-note home-key-note">核心判断 · AI 理解与选择，客户端校验与渲染。</span><p>让界面根据用户意图动态组合，同时由设计规则与客户端运行时守住体验边界。</p><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-agent reveal" href="#case-agent-island" data-case="agent-island"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 11.5h18a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z"/><path d="M10 11.5V8.8A2.8 2.8 0 0 1 12.8 6h6.4A2.8 2.8 0 0 1 22 8.8v2.7M11 17h.1M16 17h.1M21 17h.1M13 21h6"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">04</strong><div class="entry-main"><small>AGENT ISLAND / 独立产品 · macOS · 已开源发布</small><h3>Agent 灵动岛</h3></div><span class="home-role-note">ROLE · 独立完成：设计 + 用 AI 开发</span><span class="home-role-note">交互、视觉、原生 App、官网与宣传片，从想法到发布。</span><span class="home-role-note home-key-note">核心判断 · 让 AI 安静地干活，需要我时才开口。</span><p>把多个 AI Agent 的状态收进 Mac 刘海，等你批准时才展开。</p><span class="entry-visual aiv-demo" data-ai-demo="panel" data-ai-float aria-hidden="true"></span><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-voice reveal" href="#case-ai-call" data-case="ai-call"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon entry-icon-glyph" aria-hidden="true"><svg viewBox="0 0 21.06 14.85" aria-hidden="true"><use href="#ac-glyph-line"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">05</strong><div class="entry-main"><small>AI WALKIE / 独立产品 · macOS · 每天在用</small><h3>AI 对讲机</h3></div><span class="home-role-note">ROLE · 独立完成：设计 + 用 AI 开发</span><span class="home-role-note home-key-note">核心判断 · 说一句话，它直接替你动手。</span><span class="entry-visual wk-demo" aria-hidden="true" data-wk-demo></span><span class="entry-link">查看案例 <b>→</b></span></a>
@@ -557,7 +1191,7 @@
         </div>
 
         <figure class="aui-hero-film reveal" aria-label="从用户意图到 AUI 主动服务的项目影片预告">
-          <video muted playsinline preload="none" data-media-poster="assets/video/aui-effect-showcase-poster-preview.webp" data-aui-hero-film aria-busy="true">
+          <video style="background-image:url(data:image/webp;base64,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);background-size:cover;background-position:center" muted playsinline preload="none" data-media-poster="assets/video/aui-effect-showcase-poster-preview.webp" data-aui-hero-film aria-busy="true">
             <source data-media-src="assets/aui-compressed-review/videos/aui-effect-showcase-compressed.mp4" data-media-mobile-src="assets/video/aui-effect-showcase-mobile.mp4" type="video/mp4" data-aui-hero-source />
           </video>
           <div class="media-feedback media-feedback-static" data-media-feedback role="status">
@@ -585,7 +1219,7 @@
                 <p class="aui-chapter-summary">AI 时代的体验设计先判断值得解决的问题、用户当下的意图与系统能够承担的责任，再决定界面以什么形式出现。</p>
               </header>
               <figure class="aui-figma-frame aui-method-slide reveal">
-                <img data-lightbox-src="assets/figma-pages/05-method-ai-ecosystem.png?v=122" data-lightbox-group="aui-core-pages" data-media-src="assets/responsive-media/images/aui-05-method-desktop.webp" data-media-srcset="assets/responsive-media/images/aui-05-method-mobile.webp 960w, assets/responsive-media/images/aui-05-method-desktop.webp 1920w" alt="Figma 第 5 页：AI × 联想生态，从有形到无形，将类人式交互融入系统。" loading="lazy" decoding="async" width="3840" height="2160" />
+                <img data-preview style="background-image:url(data:image/webp;base64,UklGRhQDAABXRUJQVlA4IAgDAAAQFwCdASqwAGMAPt1urFMopiOoIVVa0RAbiWcA0YM2HhPptmnBm1PsP+5b3xhMEANphkKxDE5n8iRtWYyKTB3jLHIBrMW7AFT7m/Xl9dtpqKSRm89iftGXauRvrSWRGjNQ1auxL3xQvMj5w4ohg67qo3VInnRTuj/22SKdGhF1o7mz8Y7C3HSV/UCs/yftFMG6W5VHCd4Vl7YvXmH5xTda94wX2dAnH9igQJJTgGpck0awiZH6qrVlMRfqT7/72xfQAP717elh6gG6ZNbXB7xZeRsWfHuultg8M7KhhYh7q7wiX81sbwCoW4JEIsuzc4oyoPztzr1decvcW9Xe1L9cyU9HKUBmj3hTGnLkdOivvgfFa9kbc1k7IWXV7ly1A7Gx9sUQOEx0c3c1F5aKKIAi6BwymNegkXrVgV/yXusGsuflIPk/JlD3kdAbDeu8C2CXy7C18PA9D+0wzXVqTumdu74rbfh3TiO1evZEZtth9LxALM/sfNxgQhPO4Ex5FUPJS5kjuh2arONDPKavZUxo5bR1RhtcwCt2v3l9YPBxdg72SbrizFiaq3DfahAqaxB0p0j3baD0Z+tJV+zoYZcTWBx5SGUAcW0Kjtx70rajfc3iaxuKYdzzwsKSrJf1cqM3KKHLsP3JfRqrbGFZSD0e5hSvHP844uh6bEWgu6rvZiBDD6I8TlKnhgu9WJipJVjBXTuQ2qw2/5UHi1ASIQ6YNRCKcmuQ5YyJH4uesWcHvY8oloPKIQtGrJxZv0d/fMw5nOHmuZRKFOlyyXmOZBf6n3+IJk4oU88L1OaNC7GHcZbEektfWbEoecCzt+0U6PU4o5oQEK3RmvT8gSRqGEL/ugD23zvya3KTSfh7Sq9QYPY4QeJgh0kyZVM7kphyAqKMZsNQ8PD6KiwNB5giiSVfGufr48uPbcu3p+3+sHnfnGhAm7kOCRVXf+zEBW6G4k8U0KF49W35ys33/Ctisc5i9PUpFyjTUfsTNvbBj/182nIyXLoScgfW9x/S7MNFMGWMvygAAAAAAA==)" data-lightbox-src="assets/figma-pages/05-method-ai-ecosystem.png?v=122" data-lightbox-group="aui-core-pages" data-media-src="assets/responsive-media/images/aui-05-method-desktop.webp" data-media-srcset="assets/responsive-media/images/aui-05-method-mobile.webp 960w, assets/responsive-media/images/aui-05-method-desktop.webp 1920w" alt="Figma 第 5 页：AI × 联想生态，从有形到无形，将类人式交互融入系统。" loading="lazy" decoding="async" width="3840" height="2160" />
                 <figcaption>FIGMA / 01 · DESIGN METHOD</figcaption>
               </figure>
             </article>
@@ -709,7 +1343,7 @@
             <p>从无界、先知与灵动，到 Phone、Pad、PC 间的持续服务。前面的设计判断，最终汇聚为完整的产品体验。</p>
           </header>
           <div class="aui-result-player">
-            <video controls playsinline preload="none" data-media-poster="assets/video/aui-film-poster.jpg" data-aui-full-film>
+            <video style="background-image:url(data:image/webp;base64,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);background-size:cover;background-position:center" controls playsinline preload="none" data-media-poster="assets/video/aui-film-poster-screen.webp" data-aui-full-film>
               <source data-media-src="assets/responsive-media/videos/aui-full-film-desktop.mp4" data-media-mobile-src="assets/responsive-media/videos/aui-full-film-mobile.mp4" type="video/mp4" />
             </video>
           </div>
@@ -735,7 +1369,7 @@
             </article>
           </div>
           <figure class="aui-learning-player">
-            <video controls playsinline preload="none" data-media-poster="assets/video/aui-cross-device-learning-poster.jpg">
+            <video style="background-image:url(data:image/webp;base64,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);background-size:cover;background-position:center" controls playsinline preload="none" data-media-poster="assets/video/aui-cross-device-learning-poster-screen.webp">
               <source data-media-src="assets/responsive-media/videos/aui-cross-device-learning-desktop.mp4" data-media-mobile-src="assets/responsive-media/videos/aui-cross-device-learning-mobile.mp4" type="video/mp4" />
             </video>
             <figcaption><span>TIANXI AUI · CROSS-DEVICE LEARNING</span><span>00:26 · SCENARIO REPLAY</span></figcaption>
@@ -818,7 +1452,7 @@
                   <div class="gen-implementation-flow" aria-label="生成式 UI 的落地链路">
                     <div class="gen-implementation-inputs">
                       <figure class="gen-implementation-source is-rules">
-                        <div><img data-media-src="assets/responsive-media/images/gen-design-md-desktop.webp" data-media-srcset="assets/responsive-media/images/gen-design-md-mobile.webp 900w, assets/responsive-media/images/gen-design-md-desktop.webp 1800w" alt="Design.md 设计规则" width="2519" height="3507" loading="lazy" decoding="async" /></div>
+                        <div><img data-preview style="background-image:url(data:image/webp;base64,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)" data-media-src="assets/responsive-media/images/gen-design-md-desktop.webp" data-media-srcset="assets/responsive-media/images/gen-design-md-mobile.webp 900w, assets/responsive-media/images/gen-design-md-desktop.webp 1800w" alt="Design.md 设计规则" width="2519" height="3507" loading="lazy" decoding="async" /></div>
                         <figcaption><b>DESIGN.MD</b><span>Token · Grid · 内容权重</span></figcaption>
                       </figure>
                       <span class="gen-implementation-plus" aria-hidden="true">+</span>
@@ -1052,7 +1686,7 @@
 
       <div class="legion-cover">
         <div class="legion-cover-media" aria-hidden="true">
-          <video muted loop playsinline preload="none" data-media-poster="assets/responsive-media/images/legion-hero-poster-desktop.webp" data-media-poster-mobile="assets/responsive-media/images/legion-hero-poster-mobile.webp">
+          <video style="background-image:url(data:image/webp;base64,UklGRo4FAABXRUJQVlA4IIIFAADwLgCdASogAaEAPr1cp08nJSgppRSpQTAXiWVu3VzYke06gn2bfTjhUoD+L+7ycc7xhmcRRcZCAmRUC4408oZhHJwHuVSww7e7NBoT36Gcv6sNMj6gZ3Ed01lZkI8kwbNMhYKot3qaZkuT3wrNyZQ6RvlCsD14VJ0IPrrEJT0KqPzRPIbDqMnTbrwsGR+h66UXfSqG2a1AlTAsS5PL0ll7tYoQnrUXZtcbokb+VawMyyQUaHEWfYFS/n32J15OUwM3hnFXL9uphJ01z4KXlPRS2iWIGZgFfvOttzAqEPnj7vYnAQ9QgxaYLi5FYmqPcsmMZbjI6L70DBMKCvfnf86BtPyr9MeNsNf+LoZuXlffnQ7fOCF2ZgNnX7Fd4JU3KgN2a1CclPOhpHWIqxRWjCwG4h2QXX3KU4dbPa3t/oYGfxiHa17xBGN2qXzgJUR+VgS7jGmJJ4j/iIstscmGwLM9qQwlZWvAzxke65JwZcGlc/fFVY4Kj9ridTluhLEIjAAA/vc5G0IkepUrRDH/augQvsUQDVnj2QCEoWhLNSKU4xD10c70cjFdM2ifEka3ELpKBw97OxxZ/XXRTGo9IoxYuRkhnUwmtDOv7Z/bFYdx+zN3QY695ceKNhh/ooCOHOx1jyja9VEABAMLh9BfenB+hpCY4wZmWR2iSXqGNIezNG5vGdgADJ3qaWgyeDBVtLFrg675gIC3VAXNPLQHo0icOn52QaQSNbEAGJVNYAdj8OHvXWbma+94fkWw7sYGGcFzyJQrck0KqA9zHTMl3cv7zX1cUcbpZxezmNjpJ6UGDsLnVilWTeHfYuOax3d6lTA46gra948OP5qABNRkX6cB+VasKJfF+fMKeXyej10q2RPVj0pBFHKNs7pg41a8QS1wcvQxsOIdih/Ov65fLeoaleOhmTDN1+IQfLB9lVrvlQJMxyjPTV0V5OwAC/KBhZBBX1wrGU1VCjDiIStGAT8KQSm42ViT4OdZnHzkIFxVONhKUVUtL2GKRcMGbADEBZkBJXixVEVz0wtN4IaZKl/v8OZ7Fd3bsQCK2x0IJ/gSwYImGNEopsd44mN00u8Y0wMSJINLDtUVfRkdNCIllBHIujj9+/T/LLH1J7+NzLyawDvgfV4xucztKpJsj6Lif1o1ce3gnJ2LteMwRdM3IzMw7oEEL9EVfbcBqlygxs1LsMdVhgGYS2LVIS30abwp8uRES+rxDRRbvYb/2QX1GQvEkRyIStjxlnLWdek+/dQbvGMj1qTif0yGHZz16875rYjvg6zU0QUJ78rxJwUO+fC1TRh5Leg2Yw0lAB5taY0dCjEizYUvWNfXdA4sMDBEEvR8F18q1k9xLanebBGzUA4QuWIjMnOoN9EErH29DpfBF1CuTD5Vg5eZ19puTq5jR0IvBfxzzIwPjx+YtCO38uY8uGAZqzsCU75XnbNZlm8Zwwua6/hcJLFiVCuA4Nncl381BoC3Uva3SztHaBipcAqSCWsPri5x4z2ww1BqurlN2x7F7nfR1FiLPhGH2yugQm4jYF+TFnBQWQZKsxrBZHipZEa49scQY9WMk+Fw2TGwOYLfGROpgqTk3VqVdEBkNb97HtICio/4bhtiRHeoF8/SYNC3NsAIIhmS5VcgoZ7+hnhZrsxM6/jmirJFme1dwwJyIKYjXZkTeDrYCSppy0luksLtoc3QlSdAr0WgA/oGKrqKUoxWnwA5mQ8lblTKtUcUjTze9kOdCfgVLTIOSE6iodYCMUZz6meEB3pP/+mVZSopbxT594+yJy5RRBMr124mkT2btLODHHKdiQIDfDXMiIWqFaVtcJysLNNcXnqJICGXJKxHJqCF9oXoHHjS6oG6WTMFngfWCaGlaABPxAoYAAA=);background-size:cover;background-position:center" muted loop playsinline preload="none" data-media-poster="assets/responsive-media/images/legion-hero-poster-desktop.webp" data-media-poster-mobile="assets/responsive-media/images/legion-hero-poster-mobile.webp">
             <source data-media-src="assets/responsive-media/videos/legion-hero-desktop.mp4" data-media-mobile-src="assets/responsive-media/videos/legion-hero-mobile.mp4" type="video/mp4" />
           </video>
         </div>
@@ -1104,7 +1738,7 @@
                 </header>
                 <div class="legion-supplement-reasoning">
                   <figure class="legion-supplement-figure">
-                    <button class="legion-supplement-zoom" type="button" aria-label="放大查看：PC 首页设计目标"><img data-media-src="assets/legion-zone/supplement/pc-goals-preview.webp" data-media-srcset="assets/legion-zone/supplement/pc-goals-preview.webp 1992w, assets/legion-zone/supplement/pc-goals-hd.webp 3320w" sizes="(max-width: 620px) calc(100vw - 44px), 360px" data-lightbox-src="assets/legion-zone/supplement/pc-goals-hd.webp" alt="产品目标与竞品特点推导出布局合理、操作便捷、可自定义个性化和卡片化设计四项目标" width="1992" height="1122" loading="lazy" decoding="async" data-lightbox-group="legion-pc-reasoning" /></button>
+                    <button class="legion-supplement-zoom" type="button" aria-label="放大查看：PC 首页设计目标"><img data-preview style="background-image:url(data:image/webp;base64,UklGRqwFAABXRUJQVlA4IKAFAAAQHgCdASqwAGMAPt1srFGopiQiovbbqRAbiWkBBAAi2eBL1FNr2gXsrGTSd39F4N/2b/f7Jj629gYepBjJWmdVNAV8RNoyAcePDtDb7MIPmcwRBtOQdsHjP92wXT6zTDfwFl9RTj5Q1bW1kOO0pJIUTQUCE5VuhvJs5nuaJuiBXQ7YWIbBRZCfdhCcI+yKu1NdEvj+dTMBt0Dz91KljO3a5jlJYkGrqLCyMJX4Hlr+JFS8vSD+3ntrXYOKUV9lNW+1hzfrgVGcay5njL/85cql1XL/2pXvVkciWfXB8d2krRppJUnVqTfErSoHM14+AYPp+1N50nxE2yAA/vm9uKcPozQCwpxmw8UxIU4wPZglJFSaVnF6DRg3XObqKilNPAY/40Ah8R1pxyk3So+DPD3WKsI8/U01l7mwZF4fWtyfgTNo43kMNeENg8pal3N1EwNfsrndcz7gPP+X6UH0ui2bcqtJFFkkSqOWSR5SW430ZJr24u/lutpcFGLt18uaWEsCE2LudygfKef7HRHhlzQqPa7FwHMI4zpfnzN7vX59dCtYsw2525zDmHtMFMNF1HS78UISYZPee6EpNFqJr2cLaTC4hoZGpJ/taayoCpsAtHR2CHB+G0aPjauF28SYd77LpZHbai06bO28w7yf7SlR7RXMSoh3Os/y+dvP/5OM2HB4gQTP/kPUW6IQo/LrfsvSStzhgXpnd21RHVxlV3I1DeOnFPtJoY5dLfQ5gfhy/yTTXp5yiKvnQeO0MSIVmY3prZJTCjInWXy4CDlZGd8xxszurcCJSIEqi4O1prNngdUXHeXRMSrg5wL6maMeFmk6g8AtUb3MnZgsQ2pRaWdMnDoLt1NX8Yf5oKO94C/bMD5aHPmYPXufQgq53lqG+Zffj7fEOgkUCAtv6ofH3CV9jyHySXPOa+8hKCvBEg8JuCrlbXUPW8phaMxJFBZgh4GU0VHfTQQMnNouWeI6zu50DbRiTy6RSXmmcrcLgxl+uJm0fJMXZrugT/ClRkpcz+1/1LM3A/q/5EqfxH5ndSrt2xh8WSi4MM2SBAMSgfcKGTwUGhPaTbOBzVLjTchlORUU0D/ZA7IV+ma/m8K8oVPENuHiAUMy3VR5lsnODy0dg/ZMJwoG+gVf92SY+CSsHyEL0mKzTZwXk6dwgInTmbtMc2np7L5W0X23Y7eDnL73qOe85oWO6XZ8wyL/4jMRuBcQQtQ7KirQzJzz9dGiDvcKe1dyA3u+6z71gMtSDUWdHftNz2E/4DOav/t7l8YRGtvMwpoZ1DQYFIlHD6jqBX8qE2blkzb8h397RWa68KTrOqSK/M4bH+G48qK5V1xtWey7SVdFBIsOBLg6mK9gA0KoLz4erX3+rEdkCA2lXMyyO/DCqr1eMUYKj1v3sF2hRqW5HB7a10P2pDb4QlskV2XFnHL/6OZpjyUeIR4TCMNgJS4uPVbPPczVbttD9I90vpphWM83C41mGSCkh/caUuB42SCphsReQB8sxtGjegY0vKVhX18Nrt6eouPHKp+frJ+g1tv5aJYyAdArI0nzxoxw3WRs4DrjEuc1Bn+GN098RQd0iBEyLQeZ9x8ybzzyBg80QQoWV7hUFsztS1w3+ePdfVbT4JhB7b60iaJ+7WY8J9ciagnye0/ljwcAw/MWZ4P+cEXSS3gZUDaIUh8BJXtsUANurfZUhhU6TvKsNQ122bCLdJrkhpcuJpqNTFcQVGQdJm+cqBluc3N/yd1J/Aljzn8/t9ZGqM+qFzbB4lcXleSpMCn9yjYtvoviq4HQFQWAGCaWP0MQe4oisRYjm6hbo9kGaKPvCkYC83Fq23Q0Qyw+SvUwsA1ZeztNeVwihju4m7Z5QK16KWLdkPeIglrRpYYENu0g9wO2ItifFgb57rC50FhSSYp8fX+hHQAAAAA=)" data-media-src="assets/legion-zone/supplement/pc-goals-preview.webp" data-media-srcset="assets/legion-zone/supplement/pc-goals-preview.webp 1992w, assets/legion-zone/supplement/pc-goals-hd.webp 3320w" sizes="(max-width: 620px) calc(100vw - 44px), 360px" data-lightbox-src="assets/legion-zone/supplement/pc-goals-hd.webp" alt="产品目标与竞品特点推导出布局合理、操作便捷、可自定义个性化和卡片化设计四项目标" width="1992" height="1122" loading="lazy" decoding="async" data-lightbox-group="legion-pc-reasoning" /></button>
                     <figcaption><span>01 / 设计目标</span></figcaption>
                   </figure>
                   <figure class="legion-supplement-figure">
@@ -1131,7 +1765,7 @@
                   <p>模式切换、游戏启动、快捷控制。<br />在 50 秒里，看见交互节奏。</p>
                 </header>
                 <figure class="legion-supplement-figure legion-supplement-video">
-                  <video controls playsinline preload="none" data-media-poster="assets/legion-zone/supplement/pc-video-poster-v278.webp" width="1920" height="1080" aria-label="Legion Zone PC 首页更新改版演示，含背景音乐">
+                  <video style="background-image:url(data:image/webp;base64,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);background-size:cover;background-position:center" controls playsinline preload="none" data-media-poster="assets/legion-zone/supplement/pc-video-poster-v278-screen.webp" width="1920" height="1080" aria-label="Legion Zone PC 首页更新改版演示，含背景音乐">
                     <source data-media-src="assets/responsive-media/videos/legion-pc-home-desktop.mp4" data-media-mobile-src="assets/responsive-media/videos/legion-pc-home-mobile.mp4" type="video/mp4" />
                     您的浏览器暂不支持视频播放，可打开 <a href="assets/legion-zone/supplement/pc-home-redesign.mp4">改版演示视频</a> 查看。
                   </video>
@@ -1333,7 +1967,7 @@
                 <li><span class="ai-label">03 · SILENT</span><b>结束了也没人说</b><span>一轮做完或出了错，要等我下次切回去才知道。</span></li>
               </ul>
               <figure class="ai-film reveal" id="agent-launch-film">
-                <video controls playsinline preload="none" data-media-poster="assets/agent-island/film-poster.jpg" aria-label="Agent Island 宣传片，30 秒，有声音" width="1920" height="1080"><source data-media-src="assets/agent-island/launch-film.mp4" data-media-mobile-src="assets/agent-island/launch-720.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
+                <video style="background-image:url(data:image/webp;base64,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);background-size:cover;background-position:center" controls playsinline preload="none" data-media-poster="assets/agent-island/film-poster-screen.webp" aria-label="Agent Island 宣传片，30 秒，有声音" width="1920" height="1080"><source data-media-src="assets/agent-island/launch-film.mp4" data-media-mobile-src="assets/agent-island/launch-720.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
               </figure>
               <p class="ai-film-caption reveal"><span>产品宣传片 · 30 秒 · 有声音</span><span>从“来回切窗口”到“抬眼看一下”</span></p>
             </article>
@@ -1465,7 +2099,7 @@
 
         <div class="ac-stage reveal">
           <figure class="ai-film" id="ai-call-film">
-            <video controls playsinline preload="none" data-media-poster="assets/ai-call/film-poster-v23.jpg" aria-label="AI 对讲机宣传片，35 秒，有声音" width="1920" height="1080"><source data-media-src="assets/ai-call/film-1080.mp4?v=23" data-media-mobile-src="assets/ai-call/film-720-v23.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
+            <video style="background-image:url(data:image/webp;base64,UklGRs4EAABXRUJQVlA4IMIEAABQHwCdASogAaIAPr1eq1CnJSQioTtowOAXiWlu4XaxHCogru/8vaAXZvhv3xyp3o/mt9efQxwrUyT/Leg3nrenvYLClE0cY8Ro4x4jRxjxGjjHiNHGPEQXSSdUVJ3Yl0tRNIITLc3RxjxGiZXWzM4y5Vemfm05RHY/7mlMDy1jHiH9DLRZM5I9ndB7eo46lh6yFz/EaOMeEwB69DQ4GDsljHYilNZH+4vUNywJHWwgRJQM5wX/5ujjHiIIt0blbtg42tfY2EBpW9JhUM+ltepnfxGjjHiMteK7Wah4IxP5yRDRjdcOJf4jRxjxGjjHiNHGPEaOMeI0cY8Ro4x4jRxjxDwAAP7/qKoHl96YnUQCT4f+dIUmSPF+1wLD9iuXQ1Nt5gyr64aMZPa05pvv1X95Pxy/d8rldDyfHQEQjH3JfOLZj1yiv33d8BT75nCRAtpdv9Pyee9mRf+5c5mv1srdDWWE6KiJvl97KE8nZcpUzQZk0gNaS7lfOrObx6CL+U7Gp0+YS+qCZkPDP143zsQxedgdY5mfPZYqd8+XT+Dm+zqF1rNVb4oTENOgtchjSxvjXOPvkoyfzSCYNBO1Rl1koqB8dbtXfUl9dxCwW4fDCdHgFFMxlsnJaNJXpFtV6Hr0ZUcxlOxbrqSk9ll+AmxN014/ZYdnter/sWxWQZ/z4uqPzD0zfOslJWKNb7Ls+GWrbefMEHhpeDZZIzPY0zkvOrc2tH/n6+b9G0f794DBW3MEsjbdLomcLyz8Adj3OmJhhhKUtOMQCHTETNuYySG2UX1DBwrjFKgpIaYFsAxEuubD4g1+SefEd3Sp9d+/Qvf5c34KPeu8SIh1vQ/3SFsyk8rLL07cge1+mrnfb/Lo9E7pMAfqFe45ZjR6cKmcSQuA/aIPgZv04prDRWFr6W0K37XtHchoK9KAk9PHPR/RFUEqLU6WeMTFEUcb6uMB/VMi7ysEgiy/Buk4idruMwDJ3ukts+b9Zvim1IuNis6eFDVcWxoT1mV1SwLJQKwc6tKDPW7tp296bwdTQSqqJ83vKr5Aiyd1XuuRhxYvvgg3vTKhJjy4V+JX7fnTzWx/3bZbubi9n1Dp9qWGUDqUDpCzK8SOJ5IumK6Rm0X1+h0GL/FzI75NDcl0Z/q06fO9jF+j/dIswggnJKjpk50yjwwGNGj/Oabic/QgiOdgMboDeja5g7JSyBLvtCV58dogr/Shbl/8AS6Q6g+CAjAFfpaBg+5mK1cQRw/FkDtS+aSLQxdq3SfYxOHoYTLKRFLxCv6dwD9M+Xwzy6Qx5EBPf4IdBElYjKzThFmIvppnyeu4NiPdZiOC0yWo1s+sj0IDvyhNTWY6CTQ7UYy0FrYl44lzV9PIdswTMB2oVpPgSfp6xTqgCvwnjFyCcV0Mo9jf6bTnu5lriKEfH3Yy5C3+t92xK5JJUJGFKSnjvw/xyJxGvdzaBE3L8BbsGn/Fvrn1PRo8nIT1TpJlW2KKrHw6ZLZOEpWzrkQcSmFyPkx5Ak6KzRM9iJXdnbOWmeX3XN9zBe4tLVIjwdYno8NXTvLfCMEN7RvCHmq22j6uKR9MYLPLBBQI392d8KlU0QcIaw2i8G6piBH1U09kaPDeFbJQAAAAAAA=);background-size:cover;background-position:center" controls playsinline preload="none" data-media-poster="assets/ai-call/film-poster-v23-screen.webp" aria-label="AI 对讲机宣传片，35 秒，有声音" width="1920" height="1080"><source data-media-src="assets/ai-call/film-1080.mp4?v=23" data-media-mobile-src="assets/ai-call/film-720-v23.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
           </figure>
           <p class="ai-film-caption"><span>产品宣传片 · 35 秒 · 有声音 · <a href="assets/ai-call/film-4k.mp4?v=23" target="_blank" rel="noopener">4K 原片 ↗</a></span><a href="https://bill-fei.github.io/ai-call/" target="_blank" rel="noopener noreferrer">产品官网 ↗</a></p>
         </div>
@@ -1486,7 +2120,7 @@
               <header class="agent-story-heading reveal"><p class="chapter-kicker">02 / 新能力 · 替你动手</p><h3>一句话，<br /><em>直接操控你的电脑。</em></h3><p>查个天气、找个文件夹、翻一封邮件，每件都要切窗口、点好几下。现在点一下右 ⌘ 说出来，它直接操作 Mac，做完再用自然的声音告诉你结果。一通对讲里可以连着说好几件事，再点一下就暂停。</p></header>
               <div class="ac-tasks reveal" data-ac-tasks>
                 <div class="ac-tabs" role="group" aria-label="选择演示场景"><button type="button" data-track="task" data-v="问天气" aria-pressed="true">问天气</button><button type="button" data-track="task" data-v="开文件夹" aria-pressed="false">开文件夹</button><button type="button" data-track="task" data-v="查邮件" aria-pressed="false">查邮件</button><button type="button" data-track="task" data-v="放音乐" aria-pressed="false">放音乐</button></div>
-                <figure class="ac-task-shot"><div class="ac-task-stage"><video data-ac-clip data-said="“北京今天天气怎么样？”" class="on" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-weather.jpg?v=1" data-clip-src="assets/ai-call/demo-weather.mp4?v=1" aria-label="问天气：“北京今天天气怎么样？”"></video><video data-ac-clip data-said="“帮我打开 BU design 文件夹。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-folder.jpg?v=1" data-clip-src="assets/ai-call/demo-folder.mp4?v=1" aria-label="开文件夹：“帮我打开 BU design 文件夹。”"></video><video data-ac-clip data-said="“打开 Gmail，看看 T3 Code 发来的邮件。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-mail.jpg?v=1" data-clip-src="assets/ai-call/demo-mail.mp4?v=1" aria-label="查邮件：“打开 Gmail，看看 T3 Code 发来的邮件。”"></video><video data-ac-clip data-said="“打开汽水音乐。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-music.jpg?v=1" data-clip-src="assets/ai-call/demo-music.mp4?v=1" aria-label="放音乐：“打开汽水音乐。”"></video></div><figcaption class="ac-said">“北京今天天气怎么样？”</figcaption></figure>
+                <figure class="ac-task-shot"><div class="ac-task-stage"><video style="background-image:url(data:image/webp;base64,UklGRpYDAABXRUJQVlA4IIoDAACQFACdASqIAEwAPulkqk6pJbqmLvSbU1AdCUAYdIfKJhrP7GLrhKtrQCyi1+PTQGnNPeSeVzSGcfHGgv1yPdOE97j7h1oD1Oi8hQeCESk3yvvG1IbfyXANarrPa1HR8onaqPLpT1Q6qeYVRF+VCtAawspVaPEYrYjO5SeKE86XYLGjWiON3mQ1ABhQyA6bGJue41KELxb6steecM8oPfrHiJG//ZuoQ6jwE6E0gAD+5/73OrCMW8v5wk74w9AUHrZOZw6v+errOwg/dSSg2cS8HMvBHgCe5ElmISw4N5JOzAFq5Xdt2LVAjV2GHbQNk0Zi3L9SN8Ls6d35bmd2wz1L/tHHivREFlhUa5jksnnmzAenth2Y+dTjK3xeNGMIcIOdCPhlvpXWVynSD0M8+LQsZ4m62UaTDzD7WyUAVM/VKKPokRwwG1brtiLCUiGh45pfonXC1P2SzeO5SNlIQnoCsvc5hC9LAGAx9rXN795DROB6hgGZ+8TBENtXu7dd1q2cNf4KKQihSeN6nToaFbybdDPwrFh7ioZSViVpaljzLtyovEvJpk1WWsbZaI63elkkGeUwNks0lT3xzF+RKFtXRul7KUThbwf69lZghBGo//6ujyveEe8XpiSWKKLGN4injhOCo1h4q2Ri1DtwOIGsHU3bOYS8yjGc5YXxAnzFoB1X3VoDto8dvxMD8ZDrSPVAf688SkI/R1ru7ylLS7r1Z9o9tGPvTH/eP+DLZ9X8ss+nKmgrbA2ayrfQH3/ypUK4YztLVAEMXW08jiY8VDqLfbs1nFf0l41V+uGGBe5UDJ5L03M/a9EhCpQ009jYWXXUal4WKnBOfj2Arxp26r9VH/myrSmkZPBql4xCcJs9EMCpz7qw9lGekICCeLAWbAi5VXis+uiEceOtkRjQ2XtH9EqJ/F1aVElfap9jM5ndToQrzLMPDBEVfh5NhRvWmAw/dk+x6hIRI2RD+uIE2arHxyGJUUQxWGa7NKjkRKku4p3wtj0ZO1FFthk46cS9U28Jd1xYVmP7Wfq5rZJgrNSy2WLrI9aVgdyABpba6V3oUqBBgo6YkUjFUazSR+Sy0UieM4YVlNstf++YRjeKW+R8zYrp1w62Zf25uD54l4AIbmMyOuPFhPNrdC6Ya/3SHbGDA67if6YGkICq99uVFwtayX8ql5kYASMqgxirDQyXjzKpKQtMNLqAAAA=);background-size:cover;background-position:center" data-ac-clip data-said="“北京今天天气怎么样？”" class="on" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-weather.jpg?v=1" data-clip-src="assets/ai-call/demo-weather.mp4?v=1" aria-label="问天气：“北京今天天气怎么样？”"></video><video style="background-image:url(data:image/webp;base64,UklGRsIEAABXRUJQVlA4ILYEAAAQHACdASqIAEwAPuliqlApJSOjKfSdKSAdCWIAxgJVW59m/GeWk66ONuEuf/PHrvHxXgaiXO8hHOlhb+b4y+kWhn5cNFsFGZ/RJybAvRfNRWh1y4R3QOYTiProzsuqeFJJ9F34nOdHmWWTtKcuOSMQ4KunHCYGt9QZl+047GC2dxUfWbZP2m8VpouKyHo/2EayCGdFFoDSPfIryS4XDjMSj6rnpV2pKDwBITByKxov+SOHRXRARhh/CeNwRJKzznI0rKkFiXXRVtdAHKfqK1/Pl7a9KhjhXjkJ+6N9LL1PAgCsIjVzzu+N7AD+i1jtHTs8bH7EEG4fJ5Y6E/9zRnZNpqFHmyL209/pq60SSY9g25dBRFFytMctDceDG/ktdSW/6hbMAwRNNL5lYi2NVf/qOreD85a/5HQi483GsXfnZ6G+RLmALj5M2al/CyouAsTZ7SzTwDqJUOSMno7+HkuuhS44i1au3l8IEvXdV5/5XmNMpL5ppJDY3SDpgT5Bc3s9CYTN0YYsX4CB2rX1glKtiUMrCiGqcLEM9gs+hgQ/Eh8SavJ5VAqaLnzxqQU15RTOTjJflQjYj2G1Ae3i9InKgrZK+MrkVpFesSxAoGOqE9TWdnLV/CWt4QIXla4i9vMoPPz47qWaKiynKT1qEwuBgKlH7OnAQgH28QzQRbaKU5Zev32ioogDU+7Kg8+iKwdwhfW0UJnhj59j0kim5K9o7TWLZgVBthDZEhh1yYI7ZqNG9tAzdqL1cAUvIhym9IOip9OcezCH6P33/E3r79jPwRXs14z+e+gMhKnJ+L3b4TDTEW0YatmFnd+ICv8IdzKdZ61Z2EcRINCAk3+8KrEx3StmhQtdCt98K/VYLGtS1glAT4CjyidtnnZEaF2bOmIRDIGzPY8bwaak0cbNcDoACyYQBrjuK5MZwp7fBsWJSqoONNmJDKXwQk0Zm6LJLfS0apatfskV+YbXClYS2bGQkPskJ0bB5Xp4bbSwu2b2XWqNsj+LplF1DYh08NRYs5e45oIcIEPSEDg/qLq4bIT/YV8n/0y8EllpD1GwMR8nO0iNWMs039HZPU8q8UJaDB877uFa40v4AZ25Y14fUls1AHPlaVJXXmTs4W5Hy6dudc1zcJtsjqieg5cl+w9UHng59GwUnQTTC4PGc+G69rkqmYgNMOAbyr8PyY3NQP9wJGgpYt65WMyUIToDXZkBXaGQHjIi+LQ5SkO7HnTa8IOe8ro5BJVAubQhTmuknDVN7OcqYqRPGmr+SIYLbS+ki1bHlcVY97PjacJGNoDtrrUGVJeOpmoLoSyg4fM7QG0Di/9GGYTa+DWOOyc/pboVr1r+O/L61u85TRQt5jNZ6IZ0XOcEQiR0aQjslZBL5SkmcDHuVPbA9DGuWaNRFeyBTm4ro0IXCk+rVgT05Tt8socf+ZnFuQJ8xOWsAz24rlIkRsh6YdA8hUqp00B7cVKqhpvMuxsb2JY7VqMiYUL1cZneNcBG+z+wqMdVoc7TZ3khYI1Yi4zS3mdS27/8SHDKtRq0Pkasx4scRaGuliOWahpVYja2L41GPFsC0SqAHoSGlZUJjaN9UiacGWmfcGovv/PjmWZgAAA=);background-size:cover;background-position:center" data-ac-clip data-said="“帮我打开 BU design 文件夹。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-folder.jpg?v=1" data-clip-src="assets/ai-call/demo-folder.mp4?v=1" aria-label="开文件夹：“帮我打开 BU design 文件夹。”"></video><video style="background-image:url(data:image/webp;base64,UklGRmYDAABXRUJQVlA4IFoDAACwEwCdASqIAEwAPulmrVOpJKOiovQMSSAdCWlr0zH+zAn/cSFiRcFWF6BIgE0sC31n6HIrFtp/FsneJLOSrRAkFv/hmJINp37qLs/OKWB/K+5lDgDJNjrNanim3jo75gMyE2IjdgcO9owxHdlY6et4XlHe8cps8K+P9sW/Mr9XkqadDKPjnrfqpHNS8zt4oXsADRHfSvbsUK3J1Hwu4Y87BWNNYo4AAP7q74Brt3kIhbS5R7ZpJzZ79zFHlvpBgzqga6Ek/muGt95A7JvGpTGOSVOCKDph98fVXZDcSR1nXOqWftE4WHwtIAsanNwX/2+IqyANuE0xIDwjXghZlOOvHAMUYAaZfbdvpXEd34fQ6pJe8cg70grjgYOXgrdPPOJ/Vw7b3UzVKXQ90SNEmFuJ7duraOdciGMhlJPc04fg/36maN8VIzGvIx7eiQkgADE6u96m8m4QkKaL+j5hfiMbaBt7C/ETo4YDwg/BrwYUv+qFBP4Eh37VwVrLPc6BYKYcY03tu2rXiCYYDn5zn6pOvyq9tYePpPeH0Agbw3DrsXD9cCo7u0z4qIDGcRj+MDO0aFIjCd9hk9uoN7PfAY7zlwy2VrZ2SYoOVelrBbxWTV4C+M0gNNNMmL9SM38gNrSyKWLx8IbzFYjb6/XiYJo12GPv4TB6dMhyWjNAJRonZecL8Qhw2W+fEptUCyzi3t1D7vjr9T2ym7j9oTyk8zujOmV+Il33LWw/qUTA1E/welLx3SoOTwGe7PhePqAvjqjTiD+3Cew09BzSbU3JrGf6iKMSZrqk08hTNoar2kenavaBuDYsp4LnCydZ/oO6L672jEHx2bFkgR6btQnvp5i0rA//LuSyJYKh7/G4l9v24k5O3XZV21z6X1Iq3gKjZ2xYZMnQfc996eQUOg0z1nYDU/Vyz30CX5h+HNa4c1L1EsivikSJXcIxDd2X5EXYbDGF40fsduAbAwrsNmf7UsvIv2LnHd2IMNQL/3B/Hg8aAkj/OYg6YF79Ca9896CgBphSdcLmQe+F4PVXe41g8tzvROwW8fnV0fj9SEruaG/MKpI4O0NJYUoch1pjnvbbYmoVM27X5ZXrTUnRYG4uKUtHlb68x6NP+c02lwJaN04iA0lS5lQ3ZT8AAAA=);background-size:cover;background-position:center" data-ac-clip data-said="“打开 Gmail，看看 T3 Code 发来的邮件。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-mail.jpg?v=1" data-clip-src="assets/ai-call/demo-mail.mp4?v=1" aria-label="查邮件：“打开 Gmail，看看 T3 Code 发来的邮件。”"></video><video style="background-image:url(data:image/webp;base64,UklGRjoEAABXRUJQVlA4IC4EAABQGwCdASqIAEwAPuFepU0opSOls/UsORAcCWYAvNf70QSuL18WzD1+ozg4EO4g55IAr8OLDN0ID3lNVIGaVjsHc1bmHYvDz36+DXh5JMblmO4kNFv8PvJ8NPvRF4F1uqRctx5nY+18xldX381hMBStr2C5dfiQnDGqCoy/3ozh474UXAQG8lhZ+5vMxvFJNJ3pqyxKre2qj1N4/rcH5atZCirOiNzXArNHXmlq6YgtoGeDw5U4FjdqseuJhb0gn1+NEv5Udr8pMA05quFHHq9JDUI0CbVuHL04qfK82YnmpvuIAAD+kLWML7mic+BwFS/if/9Mz7bMAhP6dg68ibm9SyyPHm379LYSmJAU+qjP1BCrkkUhL7JKRarbT9O734eEtOi2hurAqFSZKx1v15RmTA46MldKc6duhggwDGYQW/GG46kOmIHMB49bAB9aRmU7Y82tPw8ydaih5HvMKPqmxbOEIaVH9F2/6zeQheeQCrb9hYUkl6xnA8PizZexPiD99SylCPImNbOQ6pK/CR9jDxq9JzbwX7OIeBs2vGPrCUQ6e+PAQLbPn87JaBuwz8mTI25BSAx1NGrbzRJq2i6YH7ltQb9aueiW4isvEQMMbXe5R8OMUcQFgOfu8Viq/cRXj2WKH5Cvv0I+q77drFe+S8YitD77j4MnvrLbjzXGzCdOxSLxUr0SnnoFejJMso9/R0A5EdZeqTZQYH6ihP294hdaBbTALZ1oSMwe5N0bgZBrvMEWc6cFmtgaFKWWDmlbkQiNFbBW8Jnkqe+hetdLtmPfo/dLpUZqXZ4g7dpDcYaVtp7//7A9IRZfMlWwrRx6vemUO8HIEg+mupfoGQniTZyyytB82ZpSMr02h8/C7GT4yzIO2OPVUhvRGoU1ckiA2kFC15Lj1YAFqvY9C/wP5HC/8x5k+3B2VFem+8eLuR6hX8NKzbQpS6BNiFrpxGCtZ4282aq49fOglFFhbPPlB9AucFM8mdEL2/kYaP9gMcOfziFLGzbbxtyG1oGKOcuLzq+FmKCXtW7PoTX1KoXckiZjElfRs8lucQhV9DiqrmIV7WKAZQxB8O3En2fA3rDsk0eirFUAwL/wDAQ43GxrlqgkV7nr40MNXxC4lRodEpt5BSZfG/Zc4MkL+R9IRUHBgjRnCkTfa8i/flYzuJnRITzcbVEmFcziVBrj5QF8j1tkJXLeM9RGLOAxeuWiHzA+Q/6zkrnL4mhUBPggMbvDIR0hiodXGK+n38izeF4Plx2D525guBi3N+xrQKGxFoW/Qnnt+7zUQ79HQQqulxgFEHSKEwmKIj6Q+x5c6zUA+mKTWaz6uIcDf5+W/UGPAsg1+n/IPOep8zpdq5F70eLy7BLMDicSKBN4C1GSlXuBfYYpXemKhBX23rfU+DBYgDpTDpB3140LSDt+tesAAA==);background-size:cover;background-position:center" data-ac-clip data-said="“打开汽水音乐。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-music.jpg?v=1" data-clip-src="assets/ai-call/demo-music.mp4?v=1" aria-label="放音乐：“打开汽水音乐。”"></video></div><figcaption class="ac-said">“北京今天天气怎么样？”</figcaption></figure>
               </div>
             </article>
 
@@ -1583,7 +2217,7 @@
 
         <div class="sf-stage reveal">
           <figure class="ai-film" id="studio-flow-film">
-            <video controls playsinline preload="none" data-media-poster="assets/studio-flow/film-poster-v5.jpg" aria-label="Studio Flow Agent 最新版产品宣传片，53 秒，有声音" width="1920" height="1080"><source data-media-src="assets/studio-flow/promo-1080-v5.mp4" data-media-mobile-src="assets/studio-flow/promo-720-v5.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
+            <video style="background-image:url(data:image/webp;base64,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);background-size:cover;background-position:center" controls playsinline preload="none" data-media-poster="assets/studio-flow/film-poster-v5-screen.webp" aria-label="Studio Flow Agent 最新版产品宣传片，53 秒，有声音" width="1920" height="1080"><source data-media-src="assets/studio-flow/promo-1080-v5.mp4" data-media-mobile-src="assets/studio-flow/promo-720-v5.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
           </figure>
           <p class="ai-film-caption"><span>产品宣传片 · v5 · 53 秒 · 有声音 · <a href="assets/studio-flow/promo-shotcraft-v5.mp4" target="_blank" rel="noopener">1080p 原片 ↗</a></span><span>片内已区分 SONIC 功能演绎与 Figma 插件实录</span></p>
         </div>
@@ -1621,19 +2255,19 @@
                     <div class="sf-gallery-3">
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-home-glass-preview.webp" data-lightbox-src="assets/studio-flow/work-home-glass.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向一：不依赖组件库的创意发散，叠层毛玻璃卡片与引导对话入口" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-preview style="background-image:url(data:image/webp;base64,UklGRk4FAABXRUJQVlA4WAoAAAAQAAAATQAAvQAAQUxQSFMAAAABV6CmbSM4eOl6cG78LyLChuCVuKCotm3q+VQQwkwEFdQQQQRDQwG+TZ0ARPR/AiTNc784CfsQu22H6QckL0g93/9v7QtSByQ3iI8b0a2kCShOAABWUDgg1AQAADAdAJ0BKk4AvgA+3WaqUSilKKKj0k1pEBuJZQDQsev6M/ofAuYqwf0vTSRQ2t1AhJfcE3gA6vYaRHWbF3vbRjkBpJyd+p2z6L9+tCAkchCNA2CPjGuIpA+bfVDFJGpF4UH53G8tzU5OSoKXmijCNUXzDoZPTH7TBiUnc3QvzbtPJfP8xrKTA1S7u7BIFQuXoijb33Fz2GjRWbRCyMHkvqfmfP+8ilR9GT8d1yTJjkTK3mGfEESKJktGk1ArL1gC8/9vYdqrTLgcUZRbF10Sa3L7kDxio/j1ZI2QpjgAKFW/lCJelEipddAAk0v65wjYdOqgAP75aYl9pjLF+5N6e+SSJJynfWa0hvGti3sgt8XSE01LsgZ47Jt+nHnkVZv+FMRBxipwoxOqG3fJnAiutktKgy+ttw7OUwrXbsq/lC562To3jX8gCOJTkTgO3DfUJ3cToE5tpjKL9K/vjz1hv2g2sn+Rb9OcBnrbK0nnecIqWdjaYBdlpAfdeNjcIfwgyJKFyZAWaDEUk4/GJjj5Qg7zv7d8bnge8nkLQtHQe7uZ/xNe4+mEJoBoqcnMRsljnelCc47coS6LGIs++UwVMAsGAKo5n9+Rash+gmcZYI+rlkbvSoUAn+MAshnlpiR332Zckm9Pyf9G213dRO7bV+cqQDT8yekfMto+xrR92r/65Bl6gfW0GSSMXQrRfQvI2jxIt42WWPbf7fdJ/GIfaCAz/yS743Doqsw8OTbbkZDkAdfcLggMw1F19zeIeacLMqTfcxRpcf19vVinQ/pCXtDjNhw6wYvH0xUprF7Y58TiVpQqScbt1iBxbmn9INlQiIY7uQlLS+qu7H57Su0XeugRruKuV8fgXAsJwt/UVjoYFNTX5VfsTihUAxgKk6eA2IunO+7etOOynCIaOx1Ad0UjsHLCMuaAXaS7TH+mgVjzgl2lGDFjvB1q2l7hp3G+rxtg535mbQqDH1mAIWrq7EpzVUdLMVzPH0PS5KuKmPh00K9BdFEWw+yrYBnyJmeWQqTf9dLNQJZ8Z+KAPVW7wYmCysJYVEQQdb2Q9az1leYOBhdZwSaxoNvkl2bS4xwjVxldp3tEcg4ztyYTMWaMLsXbyIozg6Pk8Mqs4k2lk7Zx9QOLffJyoMMSByXZsGNf7fuNCwPwCmfInIzNSNC2FBDBHzmxlRBzyJ0PnMpyzQjp11X7mILi3+tndQ3xUEsutivYOA18sm3YBKxqIKKQwfn7ie3B5TDsV7Krfnfv1yzzC3N1Ii5AQmogdYVb74brQNa9H47PRMy9jGMEh3EMt7N4f6cdsF+Dku03RL7PvaGU27XYVFjYem/8LxwjhIXxbBMd3rxTfwL0wq81/QeVVu+Ne55l8cIUzIxKW/PVgfbhwHx4qbTloBdutCFA/UUEOzD2QZGDIM0tkOdMRmvrn+aFmgdPmtIwJ4ogzaFype9371xbZjqSYlTtNZxS1Y9RyQjLAA1FxKNfTqjZTO3dLrgDnMzOAwI69NE+1p61yf1l9zejvQG5yLwPp0/iI/XocttnzdYgQ2m7OjDfnC0WreSxnaLR3IBcg/s4rFD9PkbwrQi6sfIExGOSGHp+P+zjtozKBJtIUrxwxURFPmPgbrWJnYjW9UVo9PTqLHvUzVmVEwAAAA==)" data-media-src="assets/studio-flow/work-home-glass-preview.webp" data-lightbox-src="assets/studio-flow/work-home-glass.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向一：不依赖组件库的创意发散，叠层毛玻璃卡片与引导对话入口" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>方向一 · 毛玻璃叠卡</b><span>创意发散 · 多模态叠卡与场景引导</span></figcaption>
                       </figure>
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-home-mesh-preview.webp" data-lightbox-src="assets/studio-flow/work-home-mesh.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向二：不依赖组件库的创意发散，四宫格弥散点阵仪表盘卡片" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-preview style="background-image:url(data:image/webp;base64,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)" data-media-src="assets/studio-flow/work-home-mesh-preview.webp" data-lightbox-src="assets/studio-flow/work-home-mesh.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向二：不依赖组件库的创意发散，四宫格弥散点阵仪表盘卡片" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>方向二 · 弥散仪表盘</b><span>创意发散 · 四宫格主动信息卡与点阵数字</span></figcaption>
                       </figure>
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-home-spatial-preview.webp" data-lightbox-src="assets/studio-flow/work-home-spatial.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向三：不依赖组件库的创意发散，实景大卡与连续对话记忆列表" width="724" height="1764" loading="lazy" decoding="async" />
+                          <img data-preview style="background-image:url(data:image/webp;base64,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)" data-media-src="assets/studio-flow/work-home-spatial-preview.webp" data-lightbox-src="assets/studio-flow/work-home-spatial.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向三：不依赖组件库的创意发散，实景大卡与连续对话记忆列表" width="724" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>方向三 · 景深空间卡</b><span>创意发散 · 实景主卡与「接着聊聊」记忆区</span></figcaption>
                       </figure>
@@ -1844,7 +2478,7 @@
 
         <div class="case-hero reveal">
           <p class="eyebrow accent-voice">TIANXI / AUI 2.0 VISUAL UPGRADE · 流光体 Lucent Entity</p>
-          <figure class="lu-key"><span class="lu-key-frame"><img loading="lazy" src="assets/lucent/key-visual.webp" srcset="assets/lucent/key-visual-m.webp 1280w, assets/lucent/key-visual.webp 2560w" sizes="(max-width: 700px) 100vw, 1160px" alt="让智能被看见 Make intelligence visible" width="2560" height="1440" decoding="async" /><span class="lu-ring lu-ring-glow" aria-hidden="true"><i></i></span><span class="lu-ring lu-ring-wave" aria-hidden="true"><i></i></span><span class="lu-ring lu-ring-core" aria-hidden="true"><i></i></span><span class="lu-key-lead">从「AI 若水」，到</span><span class="lu-key-en">Make intelligence visible.</span></span></figure>
+          <figure class="lu-key"><span class="lu-key-frame"><img data-preview style="background-image:url(data:image/webp;base64,UklGRrgDAABXRUJQVlA4IKwDAACwFQCdASqwAGMAPt1ur1MopiQkI9HI0RAbiWlu3Qk7vtjvp678h0kLxE8GZXzn3g7xiirQaX5S/qwRqTJBUWpz3v6c7X0SvFPrigsQ7xj4LBmWDtz3ImNI+0HIjZoUObNua71r1JLoSX929L/OYrir9PRHHR/5U/4emxFqZ6lw7u/DrK5MB9yydO3NzDMQWXAfTwr1sa1n3d11luZDcPoKkA9bdwyv6HIdGNlYdM7ZyfIHrBF34AD+9SX80C4hUx07JvXWI8OQvGT5+3DFB7NQFW4zDyRh6Oyl1/Lq5r71KgaszGaHRypkbvuytPc4uMBYOu0gY7Z+TVq6oPOeneuuw5xNYQf0SDtLh7w6XocV6ty7meaKIpg13gIT5Ugi/osNQYSdvgXLynal3qxAdokZRKQkCuQPZ346f4uzvOkXNl6E2aHP34+7lFphV+jkXaeEufIxpbC4T4iUosFiREUXJs0zrokWlHTvdkL3awII+JFFOrA4sDAO8L9GOfhOfXdR1wAeIHfOUC/5DLPaX2HxWbDdwP/RMD/oAgdwdVZRzZdB5mmOwUJMvW6mdm9icYXoh5d4cup7Vt1dJ6Ue6JeAqaTwMV+Y1xn/6my21d+SVnoEqosfoF/TXL5RqwEgprvMCtZjdwlHqQWfWZ094jfm84GyPz8NAgZVYC4i1RkWwplUl2n2Oo5fMG/uqXiMYwRkdBRt14ytoQVDO50qky4BDIg1cOgCNezVOtVcgoYE04jeDTYOHED6YRPq7nhxe5wghu5mfeHhIz7ef9ADCk3h1HnEme5fKrSsHGUmOr3nwDlZ8K6Gs7RyydoCaxkm+vfYwI5qf2oQxB/ZyDH4v+lHQkSCsbBvQvzHZ3I41njE9QewayMei+Vk25eGUU3a6YT9WMc5T0YYrhtpvmHY+Wsu4Bv72XrKMz7qR7559Cf/bdQmwQfarvf4AP0MQNjdXo5CnA1L/QDQcOFWnnq/YLTO/dAoRScQoV1otz4iiUwMdndrPP4tOp/yZBtdtqb4ocEH6+FKa+Nzj7gqJwWGpv60EhNshEVK7eP9bCrq24lq0eokvqlPkzVXJQPzXEtbbucrXs8leBRBLOEcvDmC3jPc23Nz6oHUf7uTYH3/5tiye21fLSU/yWSzugKZSZGdzrcc1S+8Zb1Fx+q/7W31wRbISWf7WQYMG+EmJz3yXOX1KvrX4ZLZEASG6ibi1AGGVeVfVnzlUaSJXWKrSSEDtkStDqKgZglSd6EyRwAA)" loading="lazy" src="assets/lucent/key-visual.webp" srcset="assets/lucent/key-visual-m.webp 1280w, assets/lucent/key-visual.webp 2560w" sizes="(max-width: 700px) 100vw, 1160px" alt="让智能被看见 Make intelligence visible" width="2560" height="1440" decoding="async" /><span class="lu-ring lu-ring-glow" aria-hidden="true"><i></i></span><span class="lu-ring lu-ring-wave" aria-hidden="true"><i></i></span><span class="lu-ring lu-ring-core" aria-hidden="true"><i></i></span><span class="lu-key-lead">从「AI 若水」，到</span><span class="lu-key-en">Make intelligence visible.</span></span></figure>
           <p class="case-dek">天禧 AUI 1.0 定下的基调是「AI 若水，大象无形」：没有形象，智能像水一样无处不在。到了天禧 2.0，它已经能感知、规划、跨应用执行，用户却看不出它在听、在想还是在做。流光体是 AUI 2.0 的视觉升级：保留水，加上光，从品牌光球里抽出一圈流动的光，让智能被看见。</p>
           <div class="case-evidence" aria-label="流光体项目概览">
             <div class="case-evidence-grid">
@@ -1855,7 +2489,7 @@
           </div>
         </div>
 
-        <figure class="lu-cover reveal"><img data-media-src="assets/lucent/slide-01.webp" data-media-mobile-src="assets/lucent/slide-01-m.webp" alt="流光体 Lucent Entity：天禧 AUI 2.0 视觉升级，从水到光" width="1920" height="1080" /></figure>
+        <figure class="lu-cover reveal"><img data-preview style="background-image:url(data:image/webp;base64,UklGRtIEAABXRUJQVlA4IMYEAADwHgCdASqwAGMAPt1eq1AopLaip5HMetAbiUdvkaCaKFj0Mff9+XvR8+//PPJJ9dU8fu8dxhZvUtkDKMtDmF7afUe4MXfIb/3apRED4uYjPNELhc3wl/zmXArmEE299Ez1B3txlJswsO5uztV2P8E9YLq3GAeU+r79I3e7biHNOtV/itlU8lAQW5twD20BpklE8AZp/Q7Rs9FAhkbI/vhdSFyl2l63A4y1orNuRyFn5T/H36lxEm9kP7pTYevS6esm1U/5Y43FcN2rzD2li4tTMmE0MpB+zKX0JM7FSanZS4Ejwcs5HL/T97fp9oEun6VxsKbbI7Z70+HBdXV7F4JAAP76XvB+jnRGWxuNKDBvjkhglxF0PVo3FoC6gVRyHQDVJ8UnCPThPHy1cT37Oaj5wT+fc9Lqfxc73CZMvRt/Ug2YD0C4Cnyzy92GD4lgAyllW4OUHxEvqFsLF/H4VwffAkMXUwd1XvxkC6bAv4z0JFt6rQSt7m1Z13f3Vke6OI5QqdcEm//fU53xVh9uvUX4uVkdKy+p98YnY0YB73dAZ52d3bMKENcqBYKe8nGTyqZYARzEvdJWAxVqFFdE4LDdzA+wm26HTxLhuYkD5PSFzp8Hy6yjEjFsA7jDfguojqDhIfXH0VyHVQpJDd5AeD+wY7iulET3bgii1uRuAWCI3OKH1sqsJTQEsEvLSHPZJsM50iqVunmt8kkqiiXHIr9OjRD5Qvnuzs9BjjEL7Kr/hroRMIKfXilJYlwC7BgrysdqJtgwAw/Da5GtkdP88TwPWu0FxqxlHD7vvduLVqbH/F6dqo7vsQPjXzcgR7ZL/1z+QQebhRiov+uoc0WpIdG4N4ipW/x52OfSAdynxMBgSNkE+qBkySNV4aHYCG7wyougkgwFEZxvCUP5UC0SWU4mQQhgvBgK4k0KNrhPDaKth69wK4Py2gJM6dbHMcyLYh8H9ADzwtLHe/3PPAnhsR7gSjqUBzDfV+7aWKxyk6B+VCSm1Zgl5OOpuHS5ZfI0cseIAWmcYwm/1wrrXG/hYkz5rvY34ZNNvKDsFXc5zS5NS9hGWVzwSLAUnn6d145Qq9dEIk+CIUjFMXb1K6U72LWONpV/bMiEDBNtSnN72Lp5bRrbJjl5D/tcbOXcbgGZRbv8zTAmlG+3frdGvNQLS43IZFRSVi2RtvNe6mHYTtO1BflkGpnp+CSlhxy+1D/7NFq9b2d/N1ZQwHD5+A3mmKzSktTVu2B0ht7ARV4YPm/IEqpOPWmnfeo60Ysv4V9jw+eNH0Qq6jvJXgFukz/MkB5faT/tC+gkOy59Z5ci5at+SqrCU7tKZ7rJ2p1tcAQs8Qdc68AZVgIeb8vJIJhCfsoBQx9ene1H3Gyhrr+VVSPJNK4CVmaAdk5hVnQKQjwshF9xx8d/OAmbbQg4eKWZmhj0o318DfRSQ5SMYvTtlEdBYvk+I5zk5ke9wK8rIgnEYtDpx1t6JNkSFEHcvrRE4X2HUdigN4SR17ez7AQmfTkDU/71VBEeXyGyHyCx9AQFHAzFvtaqPQK2vI5Sb/MuTTVxstscdjqvV+abffIBSQvFpukgijzJzyZ+LngX0NejK6MYQrrmrj8WBv3zuicwMfgAAAAAAAAA)" data-media-src="assets/lucent/slide-01.webp" data-media-mobile-src="assets/lucent/slide-01-m.webp" alt="流光体 Lucent Entity：天禧 AUI 2.0 视觉升级，从水到光" width="1920" height="1080" /></figure>
 
         <div class="case-layout agent-island-layout">
           <div class="case-body case-scroll-body" data-case-body="lucent">
@@ -1870,7 +2504,7 @@
               <header class="agent-story-heading reveal"><p class="chapter-kicker">02 / 视觉符号 · 全谱流光</p></header>
               <figure class="lu-slide reveal"><img data-media-src="assets/lucent/slide-05.webp" data-media-mobile-src="assets/lucent/slide-05-m.webp" data-lightbox-src="assets/lucent/slide-05.webp" data-lightbox-group="lucent" alt="从品牌光球到光环，再到贴合容器的光边" width="1920" height="1080" loading="lazy" decoding="async" /><figcaption>DERIVATION · 品牌光球 → 抽出光环 → 贴合容器</figcaption></figure>
               <div class="lu-motion reveal">
-                <figure><div class="lu-phone"><video muted loop autoplay playsinline disablepictureinpicture preload="none" aria-label="唤醒动效：水波荡开，光沿屏幕边缘长出，收音后展开回答卡片"><source data-media-src="assets/aui-motion/morning-brief-wake.mp4?v=3" type="video/mp4" /></video></div><figcaption>WAKE · 唤醒 → 收音 → 回答</figcaption></figure>
+                <figure><div class="lu-phone"><video poster="data:image/webp;base64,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" muted loop autoplay playsinline disablepictureinpicture preload="none" aria-label="唤醒动效：水波荡开，光沿屏幕边缘长出，收音后展开回答卡片"><source data-media-src="assets/aui-motion/morning-brief-wake.mp4?v=3" type="video/mp4" /></video></div><figcaption>WAKE · 唤醒 → 收音 → 回答</figcaption></figure>
                 <figure class="lu-slide reveal"><img data-media-src="assets/lucent/slide-10.webp" data-media-mobile-src="assets/lucent/slide-10-m.webp" data-lightbox-src="assets/lucent/slide-10.webp" data-lightbox-group="lucent" alt="动效规范：起始、渐变 A 顺时针一周、渐变 B 顺时针一周、定格" width="1920" height="1080" loading="lazy" decoding="async" /><figcaption>MOTION SPEC · 起始 → 渐变 A → 渐变 B → 定格</figcaption></figure>
               </div>
               <figure class="lu-slide reveal"><img data-media-src="assets/lucent/slide-06.webp" data-media-mobile-src="assets/lucent/slide-06-m.webp" data-lightbox-src="assets/lucent/slide-06.webp" data-lightbox-group="lucent" alt="伴随态、图标与输入框里的流光" width="1920" height="1080" loading="lazy" decoding="async" /><figcaption>COMPANION · 伴随态 / 图标 / 输入框</figcaption></figure>
@@ -1915,14 +2549,15 @@
         });
         view.querySelectorAll('video source[data-media-src]').forEach(source => {
           const video = source.parentElement;
+          if (video.hasAttribute("src")) return;
           video.controls = true;
-          video.poster = (mobile && video.dataset.mediaPosterMobile) || video.dataset.mediaPoster || '';
-          source.src = (mobile && source.dataset.mediaMobileSrc) || source.dataset.mediaSrc;
-          video.load();
+          if (video.dataset.mediaPoster) video.poster = (mobile && video.dataset.mediaPosterMobile) || video.dataset.mediaPoster;
+          video.preload = "none";
+          video.src = (mobile && source.dataset.mediaMobileSrc) || source.dataset.mediaSrc;
         });
         view.querySelectorAll('[data-media-feedback]').forEach(panel => panel.hidden = true);
       };
-      const fallbackRoute = () => {
+      const fallbackRoute = event => {
         if (root.classList.contains('app-ready')) return;
         const [requested, chapter] = location.hash.slice(1).split('/');
         const views = [...document.querySelectorAll('[data-view]')];
@@ -1937,7 +2572,7 @@
         requestAnimationFrame(() => {
           if (root.classList.contains('app-ready')) return;
           if (anchor) document.getElementById(anchor)?.scrollIntoView();
-          else window.scrollTo(0, 0);
+          else if (event?.type === "hashchange") window.scrollTo(0, 0);
         });
       };
       fallbackRoute();
