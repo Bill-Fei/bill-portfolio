@@ -43,6 +43,8 @@ const mediaFeedback = (() => {
       if (state === 'loading') timer = setTimeout(() => show('slow', '加载时间较长，请稍候或重试', '重试'), 12000);
     };
     const loading = event => {
+      if (!element.closest('.view.is-active')) return;
+      if (video && element.hasAttribute('data-film') && element.paused && event?.type !== 'play') return;
       if (!heroVideo) return show('loading', video ? '视频加载中…' : '图片加载中…');
       if (event?.type === 'stalled' && !element.paused && element.readyState >= 3) return;
       if (loadingPending && event?.type !== 'loadstart') return;
@@ -60,7 +62,11 @@ const mediaFeedback = (() => {
     };
     const blocked = () => show('paused', '视频已准备，请点击播放', '播放视频');
     const ready = () => show('ready', '');
-    const failed = () => show('error', video ? '视频未能加载' : '图片未能加载', '重试');
+    const failed = () => {
+      if (!element.closest('.view.is-active')) return;
+      if (!element.hasAttribute('src') && !element.querySelector('source[src]')) return;
+      show('error', video ? '视频未能加载' : '图片未能加载', '重试');
+    };
     action.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
@@ -68,15 +74,12 @@ const mediaFeedback = (() => {
       loadingPending = false;
       loading();
       if (video) {
-        const pendingSource = element.querySelector('source[data-media-src]');
-        if (pendingSource) {
-          pendingSource.src = pendingSource.dataset.mediaSrc;
-          delete pendingSource.dataset.mediaSrc;
-        }
+        deferredMedia.activate(element, true);
         if (previous !== 'paused' || !element.currentSrc) element.load();
         element.play()?.catch(error => {
           if (heroVideo && error.name === 'AbortError') return;
-          if (!heroVideo || error.name === 'NotAllowedError') blocked();
+          if (!element.closest('.view.is-active')) return;
+          if (error.name === 'NotAllowedError') blocked();
           else failed();
         });
       } else {
@@ -92,6 +95,14 @@ const mediaFeedback = (() => {
     });
     if (video) {
       element.addEventListener('loadstart', loading);
+      if (element.hasAttribute('data-film')) {
+        element.addEventListener('play', () => {
+          if (element.readyState < 3) loading({ type: 'play' });
+        });
+        element.addEventListener('pause', () => {
+          if (!element.error && element.dataset.loadState !== 'error') ready();
+        });
+      }
       element.addEventListener('waiting', loading);
       element.addEventListener('playing', ready);
       element.addEventListener('canplay', () => {
@@ -107,65 +118,106 @@ const mediaFeedback = (() => {
       element.addEventListener('load', ready);
     }
     element.addEventListener('error', failed);
-    const state = { loading, blocked, ready, failed };
+    const state = { loading, blocked, ready, failed, reset: () => show('idle', '') };
     states.set(element, state);
-    loading();
+    if (video && element.hasAttribute('data-film')) state.reset();
+    else if (video) loading();
     if (!video && element.complete && element.naturalWidth) ready();
     return state;
   };
-  return { attach };
+  return { attach, reset: element => states.get(element)?.reset() };
 })();
 const deferredMedia = (() => {
   let observer;
-  const selector = 'img[data-media-src], video:not([data-ac-clip])';
+  const selector = 'img[data-media-src], video:not([data-ac-clip], [data-src])';
+  // Chrome may fetch metadata on load() even with preload=none. Keep the source
+  // detached until a user gesture, then hand playback to the native player.
+  const prepareFilm = video => {
+    if (video.hasAttribute('data-film')) return;
+    video.dataset.film = '';
+    video.controls = false;
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'film-play';
+    play.setAttribute('aria-label', '播放' + (video.getAttribute('aria-label') || '视频'));
+    video.after(play);
+    play.addEventListener('click', () => {
+      play.hidden = true;
+      video.controls = true;
+      activate(video, true);
+      video.focus({ preventScroll: true });
+      video.play().catch(error => {
+        if (error.name === 'AbortError' || !video.closest('.view.is-active')) return;
+        const feedback = mediaFeedback.attach(video);
+        if (error.name === 'NotAllowedError') feedback?.blocked();
+        else feedback?.failed();
+      });
+    });
+  };
   const activate = (element, includeVideo = false) => {
-    if (!element || !element.closest('[data-view]')?.classList.contains('is-active')) return;
-    mediaFeedback.attach(element);
+    if (!element?.closest('.view.is-active')) return;
+    if (element.tagName === 'IMG' && element.hasAttribute('src')) return;
+    if (element.controls) prepareFilm(element);
+    const feedback = mediaFeedback.attach(element);
     const useMobileSource = window.matchMedia('(max-width: 720px)').matches;
     const poster = useMobileSource && element.dataset.mediaPosterMobile
       ? element.dataset.mediaPosterMobile
       : element.dataset.mediaPoster;
-    if (poster) {
+    if (poster && element.getAttribute('poster') !== poster) {
       element.poster = poster;
-      delete element.dataset.mediaPoster;
-      delete element.dataset.mediaPosterMobile;
     }
     if (element.tagName === 'VIDEO') {
-      if (!includeVideo) return;
-      element.preload = element.hasAttribute('controls') ? 'metadata' : 'auto';
-      let changed = false;
-      element.querySelectorAll('source[data-media-src]').forEach(source => {
-        const sourceUrl = useMobileSource && source.dataset.mediaMobileSrc
-          ? source.dataset.mediaMobileSrc
-          : source.dataset.mediaSrc;
-        if (!sourceUrl) return;
-        source.src = sourceUrl;
-        delete source.dataset.mediaSrc;
-        delete source.dataset.mediaMobileSrc;
-        changed = true;
-      });
-      if (changed || element.dataset.mediaActivated !== 'true') {
-        element.dataset.mediaActivated = 'true';
-        element.load();
-      }
+      if (!includeVideo || element.hasAttribute('data-ai-loop')) return;
+      if (element.hasAttribute('data-film') && !element.controls) return;
+      const source = element.querySelector('source[data-media-src]');
+      if (!source) return;
+      const url = (useMobileSource && source.dataset.mediaMobileSrc) || source.dataset.mediaSrc;
+      if (source.getAttribute('src') === url) return;
+      element.preload = 'auto';
+      source.src = url;
+      element.load();
       return;
     }
-    if (element.dataset.mediaSrc) {
-      element.loading = 'eager';
-      const mobileSource = useMobileSource && element.dataset.mediaMobileSrc;
-      if (!mobileSource && element.dataset.mediaSrcset) {
-        element.srcset = element.dataset.mediaSrcset;
-      }
-      element.src = mobileSource || element.dataset.mediaSrc;
-      delete element.dataset.mediaSrcset;
-      delete element.dataset.mediaSrc;
-      element.dataset.mediaActivated = 'true';
-    }
+    if (!element.dataset.mediaSrc) return;
+    feedback?.loading();
+    element.loading = 'eager';
+    const mobile = useMobileSource && element.dataset.mediaMobileSrc;
+    if (!mobile && element.dataset.mediaSrcset) element.srcset = element.dataset.mediaSrcset;
+    element.src = mobile || element.dataset.mediaSrc;
   };
+  const release = view => {
+    // Keep decoded images and retain the responsive URLs for re-entry.
+    view.querySelectorAll('img[data-media-src][src]').forEach(image => {
+      if (image.complete && image.naturalWidth) return;
+      mediaFeedback.reset(image);
+      image.removeAttribute('srcset');
+      image.removeAttribute('src');
+    });
+    view.querySelectorAll('video').forEach(video => {
+      video.pause();
+      mediaFeedback.reset(video);
+      const source = video.querySelector('source[src]');
+      if (!source && !video.hasAttribute('src')) return;
+      if (video.hasAttribute('data-film')) {
+        if (video.currentTime > 0 && !video.ended) video.dataset.resumeTime = video.currentTime;
+        video.controls = false;
+        video.nextElementSibling.hidden = false;
+      }
+      source?.removeAttribute('src');
+      video.removeAttribute('src');
+      video.preload = 'none';
+      video.load();
+    });
+  };
+  document.addEventListener('loadedmetadata', event => {
+    const video = event.target;
+    if (!video.dataset?.resumeTime) return;
+    video.currentTime = Number(video.dataset.resumeTime);
+    delete video.dataset.resumeTime;
+  }, true);
   const refresh = () => {
     observer?.disconnect();
-    if (!document.documentElement.classList.contains('styles-ready')) return;
-    const media = document.querySelectorAll(`.view.is-active ${selector.split(', ').join(', .view.is-active ')}`);
+    const media = document.querySelector('.view.is-active').querySelectorAll(selector);
     if (!('IntersectionObserver' in window)) {
       media.forEach(element => activate(element, element.tagName === 'VIDEO'));
       return;
@@ -176,13 +228,13 @@ const deferredMedia = (() => {
         const legionHero = entry.target.matches('.legion-cover-media video');
         if (entry.target.tagName === 'IMG') entry.target.fetchPriority = 'auto';
         activate(entry.target, entry.target.tagName === 'VIDEO');
-        if (legionHero && !reducedMotion && !document.hidden) entry.target.play()?.catch(() => {});
+        if (legionHero && entry.target.closest('.view.is-active') && !reducedMotion && !document.hidden) entry.target.play()?.catch(() => {});
         observer.unobserve(entry.target);
       });
-    }, { rootMargin: '920px 160px', threshold: 0 });
+    }, { rootMargin: '360px 80px', threshold: 0 });
     media.forEach(element => observer.observe(element));
   };
-  return { activate, refresh };
+  return { activate, refresh, release };
 })();
 function observeLayoutResize(target, callback) {
   let pendingFrame = 0;
@@ -542,17 +594,16 @@ function setRoute() {
   const target = views.find((view) => view.dataset.view === route) || views[0];
   target.querySelectorAll('.reveal').forEach(node => node.classList.add('is-visible'));
   document.title = route.startsWith('case-') ? `${target.dataset.caseTheme === 'blue' ? 'Tianxi AUI 1.0 Experience Design' : target.dataset.caseTheme === 'purple' ? 'Tianxi Generative UI' : target.dataset.caseTheme === 'legion' ? 'Legion Zone Gaming Experience' : target.dataset.caseTheme === 'agent' ? 'Agent Island · macOS AI HUD' : target.dataset.caseTheme === 'voice' ? 'AI Walkie · Talk to AI like a colleague' : target.dataset.caseTheme === 'sfa' ? 'Studio Flow Agent · Native Figma Design Agent' : target.dataset.caseTheme === 'lucent' ? 'Lucent Entity · Tianxi AUI 2.0 Visual Upgrade' : 'Tianxi AUI'} · Bill Wang` : 'Bill Wang · AI Native Experience Design';
+  const previousView = document.querySelector('.view.is-active');
   views.forEach((view) => view.classList.toggle('is-active', view === target));
+  if (previousView && previousView !== target) deferredMedia.release(previousView);
   views.forEach((view) => view.classList.remove('route-entering'));
   if (isRouteTransition) target.classList.add('route-entering');
   const homeSection = route === 'home' ? chapter : '';
   if (route === 'home') setHomeNavState(homeSection);
   else routeLinks.forEach((link) => setNavLinkState(link, (route.startsWith('case-') || route === 'archive') && link.dataset.routeLink === 'index'));
   document.body.dataset.route = route;
-  document.querySelectorAll('[data-view] video').forEach((video) => {
-    if (video.closest('[data-view]') !== target) video.pause();
-  });
-  if (route !== 'case-legion') document.querySelector('.legion-supplement-video video')?.pause();
+  loadCaseScripts(route);
   syncAuiFilmPlayback();
   let actualChapter = route === 'case-legion' ? (legionChapterAliases[chapter] || chapter) : chapter;
   if (target.classList.contains('case-view')) {
@@ -622,7 +673,7 @@ function wireAuiFilms() {
     effect: {
       src: 'assets/aui-compressed-review/videos/aui-effect-showcase-compressed.mp4',
       mobileSrc: 'assets/video/aui-effect-showcase-mobile.mp4',
-      poster: 'assets/video/aui-effect-showcase-poster.jpg',
+      poster: 'assets/video/aui-effect-showcase-poster-preview.webp',
       title: 'AUI 让服务主动抵达',
       meta: '00:10 AUI EFFECT · 完整播放',
       label: 'AUI 效果展示视频，完整播放',
@@ -1208,13 +1259,21 @@ function initAuiDesignMarquee() {
   }, 1500);
   const activateMotion = (card) => {
     const motion = card.querySelector('.aui-motion');
-    if (!motion || motion.dataset.ready) return;
+    if (!motion) return;
+    if (motion.dataset.ready) {
+      motion.querySelectorAll('video[data-src]:not([src])').forEach(video => {
+        video.src = video.dataset.src;
+        video.play().catch(() => {});
+      });
+      return;
+    }
     motion.dataset.ready = 'loading';
     const layers = [...motion.querySelectorAll('img[data-src]')];
     layers.forEach(layer => { layer.src = layer.dataset.src; });
     const videos = [...motion.querySelectorAll('video[data-src]')].map(video => new Promise(resolve => {
       video.muted = true;
       keepWakeLooping(video);
+      video.addEventListener('emptied', resolve, { once: true });
       video.addEventListener('loadeddata', resolve, { once: true });
       video.addEventListener('error', resolve, { once: true });
       video.src = video.dataset.src;
@@ -1227,6 +1286,7 @@ function initAuiDesignMarquee() {
     });
   };
   const prepareCards = () => {
+    if (!root.closest('.view.is-active')) return;
     const bounds = stage.getBoundingClientRect();
     if (bounds.bottom < -920 || bounds.top > window.innerHeight + 920) return;
     cards.forEach(card => {
@@ -2759,7 +2819,7 @@ function getLightboxItems(image) {
     : [image];
   return images.map((item) => ({
     image: item,
-    src: item.dataset.lightboxSrc || item.dataset.mediaSrc || item.currentSrc || item.src,
+    src: item.dataset.lightboxSrc || item.currentSrc || item.src || item.dataset.mediaSrc,
     alt: item.alt || 'IMAGE DETAIL',
     caption: item.closest('figure')?.querySelector('figcaption')?.textContent || item.alt || 'IMAGE DETAIL'
   }));
@@ -2808,6 +2868,7 @@ function closeLightbox() {
   const box = document.querySelector('#image-lightbox');
   if (!box) return;
   box.classList.remove('is-open');
+  document.querySelector('#lightbox-image')?.removeAttribute('src');
   box.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('lightbox-open');
   document.querySelector('#app').inert = false;
@@ -3113,6 +3174,37 @@ function initArchiveCarousel() {
   sync();
 }
 
+// Load demos shared by the home gallery and the corresponding case just once.
+const caseScripts = {
+  'case-agent-island': 'assets/agent-island-v2/island.js?v=361',
+  'case-ai-call': 'assets/ai-call/modes-demo.js?v=370',
+  'case-studio-flow': 'assets/studio-flow/studio-flow.js?v=370'
+};
+const loadedScripts = new Set();
+function loadDemo(url) {
+  if (loadedScripts.has(url)) return;
+  loadedScripts.add(url);
+  const script = document.createElement('script');
+  script.src = url;
+  script.onerror = () => loadedScripts.delete(url);
+  document.head.append(script);
+}
+const works = document.getElementById('selected-works');
+function loadGallery() {
+  works.classList.add('works-ready');
+  loadDemo(caseScripts['case-agent-island']);
+  loadDemo('assets/ai-call/walkie-demo.js?v=381');
+  loadDemo(caseScripts['case-studio-flow']);
+}
+function loadCaseScripts(route) {
+  if (caseScripts[route]) loadDemo(caseScripts[route]);
+  if (route === 'home' && (works.classList.contains('works-ready') || !('IntersectionObserver' in window))) loadGallery();
+}
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && works.closest('.view.is-active')) loadGallery();
+  }, { rootMargin: '480px 0px' }).observe(works);
+}
 setRoute();
 document.documentElement.classList.add('app-ready');
 function initializeEnhancements() {
@@ -3125,7 +3217,11 @@ function initializeEnhancements() {
 }
 const mainStyles = document.querySelector('#main-styles');
 if (!mainStyles || document.documentElement.classList.contains('styles-ready')) initializeEnhancements();
-else mainStyles.addEventListener('load', initializeEnhancements, { once: true });
+else {
+  mainStyles.addEventListener('load', initializeEnhancements, { once: true });
+  mainStyles.addEventListener('error', initializeEnhancements, { once: true });
+  if (mainStyles.dataset.failed) initializeEnhancements();
+}
 
 let warpViewportMode = window.matchMedia('(max-width: 620px)').matches;
 window.matchMedia('(max-width: 620px)').addEventListener('change', event => {

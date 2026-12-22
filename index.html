@@ -37,6 +37,14 @@
     (() => {
       const requested = location.hash.slice(1).split('/')[0];
       document.documentElement.dataset.initialView = ['case-workflow', 'case-lucent', 'case-paradigm', 'case-legion', 'case-agent-island', 'case-ai-call', 'case-studio-flow', 'case-aui', 'archive'].includes(requested) ? requested : 'home';
+      if (document.documentElement.dataset.initialView === 'home') {
+        const hand = document.createElement('link');
+        hand.rel = 'preload';
+        hand.as = 'image';
+        hand.fetchPriority = 'high';
+        hand.href = 'assets/cover/hand.webp';
+        document.head.append(hand);
+      }
       window.styleFallbackTimer = window.setTimeout(() => {
         const sheet = document.getElementById('main-styles');
         if (sheet && !document.documentElement.classList.contains('styles-ready')) sheet.media = 'print';
@@ -57,16 +65,37 @@
     html:not(.app-ready)[data-initial-view="archive"] [data-view="archive"] { display: block !important; }
     html:not(.app-ready) .reveal:not(.case-topbar) { opacity: 1 !important; transform: none !important; filter: none !important; }
     html:not(.app-ready) .case-topbar.reveal { opacity: 0 !important; transform: translateY(-10px) !important; filter: none !important; pointer-events: none !important; }
+    /* Keep the below-fold gallery dormant until the visitor approaches it. */
+    #selected-works:not(.works-ready) .wk-demo::before,
+    #selected-works:not(.works-ready) .sfd-stage::before,
+    #selected-works:not(.works-ready) [data-ai-demo] { background-image: none !important; }
+    .media-feedback-host { position: relative; }
+    .film-play {
+      position: absolute; z-index: 3; inset: 0 0 auto; width: 100%; aspect-ratio: 16 / 9;
+      border: 0; padding: 0; background: transparent; cursor: pointer;
+    }
+    .film-play[hidden] { display: none; }
+    .film-play::before, .film-play::after {
+      content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    }
+    .film-play::before {
+      width: clamp(46px, 6vw, 68px); aspect-ratio: 1; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.4); background: rgba(16,18,21,.54);
+      backdrop-filter: blur(10px);
+    }
+    .film-play::after {
+      margin-left: 2px; border: 10px solid transparent; border-right: 0; border-left: 16px solid white;
+    }
+    .film-play:focus-visible { outline: 3px solid white; outline-offset: -4px; }
   </style>
-  <link rel="stylesheet" href="fonts.css?v=361" />
-  <link id="main-styles" rel="stylesheet" href="study.css?v=364-1107a" onload="clearTimeout(window.styleFallbackTimer);this.media='all';document.documentElement.classList.add('styles-ready')" />
+  <link rel="stylesheet" href="fonts.css?v=370" />
+  <link id="main-styles" rel="stylesheet" href="study.css?v=370" onload="clearTimeout(window.styleFallbackTimer);this.media='all';document.documentElement.classList.add('styles-ready')" onerror="this.dataset.failed='true'" />
   <link rel="stylesheet" href="release.css?v=361" />
   <link rel="stylesheet" href="assets/agent-island-v2/island.css?v=361" />
   <link rel="stylesheet" href="assets/ai-call/ai-call.css?v=381" />
   <link rel="stylesheet" href="assets/studio-flow/studio-flow.css?v=15" />
   <link rel="stylesheet" href="assets/lucent/lucent.css?v=14" />
   <link rel="stylesheet" href="assets/lucent/home.css?v=6" />
-  <link rel="preload" as="image" href="assets/cover/hand.webp" />
   <link rel="stylesheet" href="assets/cover/cover.css?v=368-1128b" />
   <link rel="stylesheet" href="assets/cover/home-theme.css?v=368-1128b" />
   <link rel="stylesheet" href="assets/cover/glass.css?v=368-1128b" />
@@ -218,11 +247,7 @@
       if (document.readyState === 'loading') on(document, 'DOMContentLoaded', start); else start();
     })();
   </script>
-  <script defer src="study.js?v=369-sfa4"></script>
-  <script defer src="assets/agent-island-v2/island.js?v=361"></script>
-  <script defer src="assets/ai-call/walkie-demo.js?v=381"></script>
-  <script defer src="assets/ai-call/modes-demo.js?v=381"></script>
-  <script defer src="assets/studio-flow/studio-flow.js?v=7"></script>
+  <script defer fetchpriority="high" src="study.js?v=370" onerror="this.dataset.failed='true'"></script>
   <script defer src="assets/cover/cover.js?v=368-1128b"></script>
   <style id="ai-walkie-timeline">
     .walkie-story {
@@ -361,7 +386,7 @@
       </div>
       <section class="home-career" id="career" aria-label="王鹏飞职业履历">
       <div class="career-scene" aria-hidden="true">
-        <img data-media-src="assets/career/glass-geometry-low-contrast.png" alt="" width="1920" height="1080" />
+        <img data-media-src="assets/career/glass-geometry-low-contrast-preview.webp" alt="" width="1920" height="1080" />
         <div class="career-veil"></div>
       </div>
       <div class="page-wrap career-wrap career-v16">
@@ -443,13 +468,13 @@
           <p class="micro-copy"><i></i><span>选择一个案例开始</span><b>从 AI presence 到 AI-generated UI，再到系统重构</b></p>
         </div>
           <div class="case-list">
-          <a class="case-entry case-blue reveal" href="#case-workflow" data-case="workflow"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3.5l1.7 6.8 5.8 3.7-5.8 3.7L16 24.5l-1.7-6.8L8.5 14l5.8-3.7L16 3.5Z"/><path d="M25.5 4.5v5M28 7h-5M6 21v4M8 23H4"/></svg></span><strong class="entry-number">01</strong><div class="entry-main"><small>TIANXI / AUI EXPERIENCE DESIGN · PHONE / PAD 已上线</small><h3>联想天禧 AUI 1.0 体验设计</h3></div><span class="home-role-note">ROLE · Phone / Pad 体验设计负责人</span><span class="home-role-note">定义 AUI 伴随态、主动服务分级、状态规则与跨端连续体验。</span><span class="home-role-note home-key-note">核心判断 · 让 AI 进入当前任务，而不是把用户带离任务。</span><p>从问题出发定义 AUI，把 AI 能力转化为可感知、可控、连续的系统体验。</p><span class="entry-visual entry-visual-image" aria-hidden="true"><video muted loop playsinline preload="none" poster="assets/video/aui-effect-showcase-poster.jpg" data-ai-loop="assets/video/aui-effect-showcase-mobile.mp4"></video></span><span class="entry-link">查看案例 <b>→</b></span></a>
-          <a class="case-entry case-lucent reveal" href="#case-lucent" data-case="lucent"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5"/><path d="M16 10a6 6 0 0 1 6 6"/></svg></span><strong class="entry-number">02</strong><div class="entry-main"><small>TIANXI / AUI 2.0 VISUAL UPGRADE · 视觉语言</small><h3>流光体 · AUI 2.0 视觉升级</h3></div><span class="home-role-note">ROLE · 概念、关键视觉与规范</span><span class="home-role-note">从品牌光球推导出一圈光，定下色彩、字体、光边构造、动效与材质。</span><span class="home-role-note home-key-note">核心判断 · 不做形象，只留一圈光，让智能被看见。</span><p>一套光、玻璃与胶囊的视觉语言，贯穿天禧全场景。</p><span class="entry-visual entry-visual-image" aria-hidden="true"><img src="assets/lucent/card-cover-pdf.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" /></span><span class="entry-link">查看案例 <b>→</b></span></a>
+          <a class="case-entry case-blue reveal" href="#case-workflow" data-case="workflow"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3.5l1.7 6.8 5.8 3.7-5.8 3.7L16 24.5l-1.7-6.8L8.5 14l5.8-3.7L16 3.5Z"/><path d="M25.5 4.5v5M28 7h-5M6 21v4M8 23H4"/></svg></span><strong class="entry-number">01</strong><div class="entry-main"><small>TIANXI / AUI EXPERIENCE DESIGN · PHONE / PAD 已上线</small><h3>联想天禧 AUI 1.0 体验设计</h3></div><span class="home-role-note">ROLE · Phone / Pad 体验设计负责人</span><span class="home-role-note">定义 AUI 伴随态、主动服务分级、状态规则与跨端连续体验。</span><span class="home-role-note home-key-note">核心判断 · 让 AI 进入当前任务，而不是把用户带离任务。</span><p>从问题出发定义 AUI，把 AI 能力转化为可感知、可控、连续的系统体验。</p><span class="entry-visual entry-visual-image" aria-hidden="true"><video muted loop playsinline preload="none" data-media-poster="assets/video/aui-effect-showcase-poster-preview.webp" data-ai-loop="assets/video/aui-effect-showcase-mobile.mp4"></video></span><span class="entry-link">查看案例 <b>→</b></span></a>
+          <a class="case-entry case-lucent reveal" href="#case-lucent" data-case="lucent"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5"/><path d="M16 10a6 6 0 0 1 6 6"/></svg></span><strong class="entry-number">02</strong><div class="entry-main"><small>TIANXI / AUI 2.0 VISUAL UPGRADE · 视觉语言</small><h3>流光体 · AUI 2.0 视觉升级</h3></div><span class="home-role-note">ROLE · 概念、关键视觉与规范</span><span class="home-role-note">从品牌光球推导出一圈光，定下色彩、字体、光边构造、动效与材质。</span><span class="home-role-note home-key-note">核心判断 · 不做形象，只留一圈光，让智能被看见。</span><p>一套光、玻璃与胶囊的视觉语言，贯穿天禧全场景。</p><span class="entry-visual entry-visual-image" aria-hidden="true"><img data-media-src="assets/lucent/card-cover-pdf.webp" alt="" width="1600" height="900" loading="lazy" decoding="async" /></span><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-purple reveal" href="#case-paradigm" data-case="paradigm"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m11.5 8-7 8 7 8M20.5 8l7 8-7 8M18.5 5 13.5 27"/></svg></span><strong class="entry-number">02</strong><div class="entry-main"><small>TIANXI / 生成式 UI · AGENT-TO-UI · 设计与运行时验证</small><h3>联想天禧生成式 UI</h3></div><span class="home-role-note">ROLE · 创新业务设计牵头</span><span class="home-role-note">负责设计规则转译、A2UI 组件能力、Agent-to-UI 逻辑与跨团队推进。</span><span class="home-role-note home-key-note">核心判断 · AI 理解与选择，客户端校验与渲染。</span><p>让界面根据用户意图动态组合，同时由设计规则与客户端运行时守住体验边界。</p><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-agent reveal" href="#case-agent-island" data-case="agent-island"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 11.5h18a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z"/><path d="M10 11.5V8.8A2.8 2.8 0 0 1 12.8 6h6.4A2.8 2.8 0 0 1 22 8.8v2.7M11 17h.1M16 17h.1M21 17h.1M13 21h6"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">04</strong><div class="entry-main"><small>AGENT ISLAND / 独立产品 · macOS · 已开源发布</small><h3>Agent 灵动岛</h3></div><span class="home-role-note">ROLE · 独立完成：设计 + 用 AI 开发</span><span class="home-role-note">交互、视觉、原生 App、官网与宣传片，从想法到发布。</span><span class="home-role-note home-key-note">核心判断 · 让 AI 安静地干活，需要我时才开口。</span><p>把多个 AI Agent 的状态收进 Mac 刘海，等你批准时才展开。</p><span class="entry-visual aiv-demo" data-ai-demo="panel" data-ai-float aria-hidden="true"></span><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-voice reveal" href="#case-ai-call" data-case="ai-call"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon entry-icon-glyph" aria-hidden="true"><svg viewBox="0 0 21.06 14.85" aria-hidden="true"><use href="#ac-glyph-line"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">05</strong><div class="entry-main"><small>AI WALKIE / 独立产品 · macOS · 每天在用</small><h3>AI 对讲机</h3></div><span class="home-role-note">ROLE · 独立完成：设计 + 用 AI 开发</span><span class="home-role-note home-key-note">核心判断 · 说一句话，它直接替你动手。</span><span class="entry-visual wk-demo" aria-hidden="true" data-wk-demo></span><span class="entry-link">查看案例 <b>→</b></span></a>
           <a class="case-entry case-slate reveal" href="#case-legion" data-case="legion"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M9.5 10.5h13a5 5 0 0 1 4.8 3.6l2 7a4 4 0 0 1-6.6 4l-2.5-2.2h-8.4l-2.5 2.2a4 4 0 0 1-6.6-4l2-7a5 5 0 0 1 4.8-3.6Z"/><path d="M10 15v5M7.5 17.5h5M21.5 16h.1M24 19h.1"/></svg></span><strong class="entry-number">03</strong><div class="entry-main"><small>LEGION ZONE / GAMING EXPERIENCE · 客户项目</small><h3>联想 Legion Zone 体验系统重构</h3></div><span class="home-role-note">ROLE · 体验设计负责人 / 核心设计者</span><span class="home-role-note">负责游戏中心重构、信息架构、视觉语言与交互节奏。</span><span class="home-role-note home-key-note">核心判断 · 用清晰的信息层级承接复杂的游戏内容与商业目标。</span><p>完整呈现 Legion Zone 从设计推导到最终结果的系统重构。</p><span class="entry-link">查看案例 <b>→</b></span></a>
-          <a class="case-entry case-sfa reveal" href="#case-studio-flow" data-case="studio-flow"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon entry-icon-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sf-glyph-line"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">06</strong><div class="entry-main"><small>STUDIO FLOW AGENT / 独立产品 · FIGMA 插件</small><h3>Studio Flow Agent</h3></div><span class="home-role-note">ROLE · 独立完成：产品定义 + 设计标准 + AI 开发</span><span class="home-role-note home-key-note">核心判断 · AI 动手改真图层，最后决定权留给人。</span><p>把组件库、业务红线与个人品味接进 Figma，生成原生可编辑页面并自动校验。</p><span class="entry-visual sfd-stage" data-sf-home-demo data-phase="result" aria-hidden="true"><span class="sfd-plugin"><span class="sfd-bar"><span class="sfd-bar-dots"><i></i><i></i><i></i></span><span class="sfd-pill" data-sfd-mode>复用组件库</span></span><span class="sfd-plugin-body"><span class="sfd-step-label">01 需求 Prompt</span><span class="sfd-prompt"><span data-sfd-prompt>西湖清晨漫步 2 小时，生成沿湖路线卡</span><span class="sfd-caret"></span></span><span class="sfd-checks"><span class="on" data-sfd-check><i></i>读组件库与规范</span><span class="on" data-sfd-check><i></i>Auto Layout 拼装</span><span class="on" data-sfd-check><i></i>截图自审通过</span></span></span></span><span class="sfd-flow-arrow sfd-arrow-1" aria-hidden="true">→</span><span class="sfd-pair"><span class="sfd-wire"><span class="sfd-bar"><span>02 结构</span><span class="sfd-dim">390×844</span></span><span class="sfd-wire-body" data-sfd-tree><span class="sfd-slot on" data-sfd-slot><span>◇ 导航栏</span><small>复用</small></span><span class="sfd-group on" data-sfd-slot><span class="sfd-group-head"><span>▾ 回答气泡</span><small>Auto</small></span><span class="sfd-sub on" data-sfd-slot><span>文案引导</span><small>文本</small></span><span class="sfd-sub is-media on" data-sfd-slot><span>地图示意</span><small>图</small></span><span class="sfd-sub on" data-sfd-slot><span>行程 · 3行</span><small>变体</small></span></span><span class="sfd-slot on" data-sfd-slot><span>◇ 快捷能力</span><small>横滑</small></span><span class="sfd-slot on" data-sfd-slot><span>◇ 语音输入</span><small>组件</small></span></span></span><span class="sfd-flow-arrow sfd-arrow-2" aria-hidden="true">→</span><span class="sfd-phone"><span class="sfd-wait" aria-hidden="true"><span class="sfd-wait-dot"></span><span>等待结构</span></span><span class="sfd-loading" aria-hidden="true"><span class="sfd-skel sfd-skel-bar"></span><span class="sfd-skel sfd-skel-card"></span><span class="sfd-skel sfd-skel-line"></span><span class="sfd-skel sfd-skel-line is-short"></span><span class="sfd-load-tag"><span class="sfd-spin"></span><span>渲染画板中…</span></span></span><img data-sfd-img src="assets/studio-flow/thumb-westlake.webp" alt="" width="360" height="882" decoding="async" /></span></span></span><span class="entry-link">查看案例 <b>→</b></span></a>
+          <a class="case-entry case-sfa reveal" href="#case-studio-flow" data-case="studio-flow"><span class="case-glow" aria-hidden="true"></span><span class="entry-accent"></span><span class="entry-icon entry-icon-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sf-glyph-line"/></svg></span><span class="entry-own">个人作品 · AI 开发</span><strong class="entry-number">06</strong><div class="entry-main"><small>STUDIO FLOW AGENT / 独立产品 · FIGMA 插件</small><h3>Studio Flow Agent</h3></div><span class="home-role-note">ROLE · 独立完成：产品定义 + 设计标准 + AI 开发</span><span class="home-role-note home-key-note">核心判断 · AI 动手改真图层，最后决定权留给人。</span><p>把组件库、业务红线与个人品味接进 Figma，生成原生可编辑页面并自动校验。</p><span class="entry-visual sfd-stage" data-sf-home-demo data-phase="result" aria-hidden="true"><span class="sfd-plugin"><span class="sfd-bar"><span class="sfd-bar-dots"><i></i><i></i><i></i></span><span class="sfd-pill" data-sfd-mode>复用组件库</span></span><span class="sfd-plugin-body"><span class="sfd-step-label">01 需求 Prompt</span><span class="sfd-prompt"><span data-sfd-prompt>西湖清晨漫步 2 小时，生成沿湖路线卡</span><span class="sfd-caret"></span></span><span class="sfd-checks"><span class="on" data-sfd-check><i></i>读组件库与规范</span><span class="on" data-sfd-check><i></i>Auto Layout 拼装</span><span class="on" data-sfd-check><i></i>截图自审通过</span></span></span></span><span class="sfd-flow-arrow sfd-arrow-1" aria-hidden="true">→</span><span class="sfd-pair"><span class="sfd-wire"><span class="sfd-bar"><span>02 结构</span><span class="sfd-dim">390×844</span></span><span class="sfd-wire-body" data-sfd-tree><span class="sfd-slot on" data-sfd-slot><span>◇ 导航栏</span><small>复用</small></span><span class="sfd-group on" data-sfd-slot><span class="sfd-group-head"><span>▾ 回答气泡</span><small>Auto</small></span><span class="sfd-sub on" data-sfd-slot><span>文案引导</span><small>文本</small></span><span class="sfd-sub is-media on" data-sfd-slot><span>地图示意</span><small>图</small></span><span class="sfd-sub on" data-sfd-slot><span>行程 · 3行</span><small>变体</small></span></span><span class="sfd-slot on" data-sfd-slot><span>◇ 快捷能力</span><small>横滑</small></span><span class="sfd-slot on" data-sfd-slot><span>◇ 语音输入</span><small>组件</small></span></span></span><span class="sfd-flow-arrow sfd-arrow-2" aria-hidden="true">→</span><span class="sfd-phone"><span class="sfd-wait" aria-hidden="true"><span class="sfd-wait-dot"></span><span>等待结构</span></span><span class="sfd-loading" aria-hidden="true"><span class="sfd-skel sfd-skel-bar"></span><span class="sfd-skel sfd-skel-card"></span><span class="sfd-skel sfd-skel-line"></span><span class="sfd-skel sfd-skel-line is-short"></span><span class="sfd-load-tag"><span class="sfd-spin"></span><span>渲染画板中…</span></span></span><img data-sfd-img loading="lazy" src="assets/studio-flow/thumb-westlake.webp" alt="" width="360" height="882" decoding="async" /></span></span></span><span class="entry-link">查看案例 <b>→</b></span></a>
         </div>
       </div>
     </section>
@@ -497,13 +522,13 @@
           <div class="archive-meta" aria-hidden="true"><b>08</b><span>SELECTED<br />STUDIES</span></div>
         </div>
         <div class="archive-grid">
-          <figure class="archive-tile archive-tile-wide reveal"><img data-media-src="assets/figma-pages/09-aui-principles-3x.png" alt="AUI 视觉原则研究" loading="lazy" width="3840" height="2160" /><figcaption><span>01 / SYSTEM ATMOSPHERE</span><b>AUI 视觉原则</b></figcaption></figure>
-          <figure class="archive-tile archive-tile-tall reveal"><img data-media-src="assets/aui-marquee/08-ai-image-studio.png" alt="AI Image Studio 界面视觉研究" loading="lazy" width="1236" height="2736" /><figcaption><span>02 / GENERATIVE SURFACE</span><b>AI Image Studio</b></figcaption></figure>
+          <figure class="archive-tile archive-tile-wide reveal"><img data-media-src="assets/figma-pages/09-aui-principles-3x-preview.webp" alt="AUI 视觉原则研究" loading="lazy" width="3840" height="2160" /><figcaption><span>01 / SYSTEM ATMOSPHERE</span><b>AUI 视觉原则</b></figcaption></figure>
+          <figure class="archive-tile archive-tile-tall reveal"><img data-media-src="assets/aui-marquee/08-ai-image-studio-preview.webp" alt="AI Image Studio 界面视觉研究" loading="lazy" width="1236" height="2736" /><figcaption><span>02 / GENERATIVE SURFACE</span><b>AI Image Studio</b></figcaption></figure>
           <figure class="archive-tile archive-tile-dark reveal"><img data-media-src="assets/responsive-media/images/gen-runtime-output-desktop.webp" data-media-srcset="assets/responsive-media/images/gen-runtime-output-mobile.webp 800w, assets/responsive-media/images/gen-runtime-output-desktop.webp 1600w" alt="生成式 UI 运行时结果" loading="lazy" width="1430" height="1138" /><figcaption><span>03 / RUNTIME OUTPUT</span><b>Agent → UI</b></figcaption></figure>
-          <figure class="archive-tile archive-tile-wide reveal"><img data-media-src="assets/figma-1-12/12-in-context.png" alt="跨端场景视觉研究" loading="lazy" width="1601" height="900" /><figcaption><span>04 / CONTINUITY IN CONTEXT</span><b>跨端场景</b></figcaption></figure>
+          <figure class="archive-tile archive-tile-wide reveal"><img data-media-src="assets/figma-1-12/12-in-context-preview.webp" alt="跨端场景视觉研究" loading="lazy" width="1601" height="900" /><figcaption><span>04 / CONTINUITY IN CONTEXT</span><b>跨端场景</b></figcaption></figure>
           <figure class="archive-tile archive-tile-slate reveal"><img data-media-src="assets/legion-zone/05-featured.webp" alt="Legion Zone 游戏视觉研究" loading="lazy" width="1599" height="1169" /><figcaption><span>05 / GAMING LANGUAGE</span><b>Legion Zone</b></figcaption></figure>
-          <figure class="archive-tile archive-tile-tall reveal"><img data-media-src="assets/aui-marquee/09-image-edit-composer.png" alt="Image Edit Composer 界面视觉研究" loading="lazy" width="824" height="1824" /><figcaption><span>06 / COMPANION TOOL</span><b>Image Edit Composer</b></figcaption></figure>
-          <figure class="archive-tile archive-tile-wide reveal"><img data-media-src="assets/figma-pages/07-aui-evolution-3x.png" alt="AUI 演进视觉研究" loading="lazy" width="3840" height="2160" /><figcaption><span>07 / FROM GUI TO AUI</span><b>交互范式演进</b></figcaption></figure>
+          <figure class="archive-tile archive-tile-tall reveal"><img data-media-src="assets/aui-marquee/09-image-edit-composer-preview.webp" alt="Image Edit Composer 界面视觉研究" loading="lazy" width="824" height="1824" /><figcaption><span>06 / COMPANION TOOL</span><b>Image Edit Composer</b></figcaption></figure>
+          <figure class="archive-tile archive-tile-wide reveal"><img data-media-src="assets/figma-pages/07-aui-evolution-3x-preview.webp" alt="AUI 演进视觉研究" loading="lazy" width="3840" height="2160" /><figcaption><span>07 / FROM GUI TO AUI</span><b>交互范式演进</b></figcaption></figure>
           <figure class="archive-tile archive-tile-dark reveal"><img data-media-src="assets/responsive-media/images/gen-design-md-desktop.webp" data-media-srcset="assets/responsive-media/images/gen-design-md-mobile.webp 900w, assets/responsive-media/images/gen-design-md-desktop.webp 1800w" alt="生成式 UI 设计规则视觉研究" loading="lazy" width="2519" height="3507" /><figcaption><span>08 / DESIGN TRANSLATION</span><b>Design.md</b></figcaption></figure>
         </div>
         <p class="archive-footer"><i></i><span>VISUAL ARCHIVE / PREVIEW</span><b>视觉探索归档，不作为独立项目成果</b></p>
@@ -532,7 +557,7 @@
         </div>
 
         <figure class="aui-hero-film reveal" aria-label="从用户意图到 AUI 主动服务的项目影片预告">
-          <video muted playsinline preload="none" poster="assets/video/aui-effect-showcase-poster.jpg" data-media-poster="assets/video/aui-effect-showcase-poster.jpg" data-aui-hero-film aria-busy="true">
+          <video muted playsinline preload="none" data-media-poster="assets/video/aui-effect-showcase-poster-preview.webp" data-aui-hero-film aria-busy="true">
             <source data-media-src="assets/aui-compressed-review/videos/aui-effect-showcase-compressed.mp4" data-media-mobile-src="assets/video/aui-effect-showcase-mobile.mp4" type="video/mp4" data-aui-hero-source />
           </video>
           <div class="media-feedback media-feedback-static" data-media-feedback role="status">
@@ -874,7 +899,7 @@
                       <span aria-hidden="true">DARK THEME</span>
                     </div>
                     <div class="gen-component-library-stage is-light">
-                      <img data-media-src="assets/generative-ui/figma-component-library-light-full.jpg" data-lightbox-group="aui-component-library-themes" alt="天禧 A2UI 可信组件库浅色主题：基础展示、表单输入、操作交互与多媒体组件" width="2838" height="3000" loading="lazy" decoding="async" />
+                      <img data-media-src="assets/generative-ui/figma-component-library-light-full-preview.webp" data-lightbox-src="assets/generative-ui/figma-component-library-light-full.jpg" data-lightbox-group="aui-component-library-themes" alt="天禧 A2UI 可信组件库浅色主题：基础展示、表单输入、操作交互与多媒体组件" width="2838" height="3000" loading="lazy" decoding="async" />
                       <span aria-hidden="true">LIGHT THEME</span>
                     </div>
                   </div>
@@ -1308,7 +1333,7 @@
                 <li><span class="ai-label">03 · SILENT</span><b>结束了也没人说</b><span>一轮做完或出了错，要等我下次切回去才知道。</span></li>
               </ul>
               <figure class="ai-film reveal" id="agent-launch-film">
-                <video controls playsinline preload="none" data-media-poster="assets/agent-island/film-poster.jpg" aria-label="Agent Island 宣传片，30 秒，有声音" width="1920" height="1080"><source data-media-src="assets/agent-island/launch-film.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
+                <video controls playsinline preload="none" data-media-poster="assets/agent-island/film-poster.jpg" aria-label="Agent Island 宣传片，30 秒，有声音" width="1920" height="1080"><source data-media-src="assets/agent-island/launch-film.mp4" data-media-mobile-src="assets/agent-island/launch-720.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
               </figure>
               <p class="ai-film-caption reveal"><span>产品宣传片 · 30 秒 · 有声音</span><span>从“来回切窗口”到“抬眼看一下”</span></p>
             </article>
@@ -1370,7 +1395,7 @@
                 </div>
                 <div class="ai-detail-wrap">
                   <div class="aiv-detail" role="img" aria-label="详情面板定稿：Codex 的数据库迁移脚本，等你批准，已完成改文件 1 次、跑命令 2 次、读文件 3 次">
-                    <div class="d-id"><img src="assets/agent-island-v2/icons/codex.png" alt=""><b>Codex</b><span class="d-open">打开应用</span></div>
+                    <div class="d-id"><img loading="lazy" src="assets/agent-island-v2/icons/codex.png" alt=""><b>Codex</b><span class="d-open">打开应用</span></div>
                     <div class="d-heading">数据库迁移脚本</div>
                     <div class="d-status"><em>等你批准</em><time>21:04</time></div>
                     <hr />
@@ -1440,9 +1465,9 @@
 
         <div class="ac-stage reveal">
           <figure class="ai-film" id="ai-call-film">
-            <video controls playsinline preload="none" data-media-poster="assets/ai-call/film-poster-v23.jpg" aria-label="AI 对讲机宣传片，35 秒，有声音" width="1920" height="1080"><source data-media-src="assets/ai-call/film-4k.mp4?v=23" data-media-mobile-src="assets/ai-call/film-1080.mp4?v=23" type="video/mp4" />你的浏览器不支持视频播放。</video>
+            <video controls playsinline preload="none" data-media-poster="assets/ai-call/film-poster-v23.jpg" aria-label="AI 对讲机宣传片，35 秒，有声音" width="1920" height="1080"><source data-media-src="assets/ai-call/film-1080.mp4?v=23" data-media-mobile-src="assets/ai-call/film-720-v23.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
           </figure>
-          <p class="ai-film-caption"><span>产品宣传片 · 35 秒 · 4K · 有声音</span><a href="https://bill-fei.github.io/ai-call/" target="_blank" rel="noopener noreferrer">产品官网 ↗</a></p>
+          <p class="ai-film-caption"><span>产品宣传片 · 35 秒 · 有声音 · <a href="assets/ai-call/film-4k.mp4?v=23" target="_blank" rel="noopener">4K 原片 ↗</a></span><a href="https://bill-fei.github.io/ai-call/" target="_blank" rel="noopener noreferrer">产品官网 ↗</a></p>
         </div>
 
         <div class="case-layout agent-island-layout">
@@ -1461,7 +1486,7 @@
               <header class="agent-story-heading reveal"><p class="chapter-kicker">02 / 新能力 · 替你动手</p><h3>一句话，<br /><em>直接操控你的电脑。</em></h3><p>查个天气、找个文件夹、翻一封邮件，每件都要切窗口、点好几下。现在点一下右 ⌘ 说出来，它直接操作 Mac，做完再用自然的声音告诉你结果。一通对讲里可以连着说好几件事，再点一下就暂停。</p></header>
               <div class="ac-tasks reveal" data-ac-tasks>
                 <div class="ac-tabs" role="group" aria-label="选择演示场景"><button type="button" data-track="task" data-v="问天气" aria-pressed="true">问天气</button><button type="button" data-track="task" data-v="开文件夹" aria-pressed="false">开文件夹</button><button type="button" data-track="task" data-v="查邮件" aria-pressed="false">查邮件</button><button type="button" data-track="task" data-v="放音乐" aria-pressed="false">放音乐</button></div>
-                <figure class="ac-task-shot"><div class="ac-task-stage"><video data-ac-clip data-said="“北京今天天气怎么样？”" class="on" muted playsinline disablepictureinpicture preload="none" poster="assets/ai-call/demo-weather.jpg?v=1" src="assets/ai-call/demo-weather.mp4?v=1" aria-label="问天气：“北京今天天气怎么样？”"></video><video data-ac-clip data-said="“帮我打开 BU design 文件夹。”" class="" muted playsinline disablepictureinpicture preload="none" poster="assets/ai-call/demo-folder.jpg?v=1" src="assets/ai-call/demo-folder.mp4?v=1" aria-label="开文件夹：“帮我打开 BU design 文件夹。”"></video><video data-ac-clip data-said="“打开 Gmail，看看 T3 Code 发来的邮件。”" class="" muted playsinline disablepictureinpicture preload="none" poster="assets/ai-call/demo-mail.jpg?v=1" src="assets/ai-call/demo-mail.mp4?v=1" aria-label="查邮件：“打开 Gmail，看看 T3 Code 发来的邮件。”"></video><video data-ac-clip data-said="“打开汽水音乐。”" class="" muted playsinline disablepictureinpicture preload="none" poster="assets/ai-call/demo-music.jpg?v=1" src="assets/ai-call/demo-music.mp4?v=1" aria-label="放音乐：“打开汽水音乐。”"></video></div><figcaption class="ac-said">“北京今天天气怎么样？”</figcaption></figure>
+                <figure class="ac-task-shot"><div class="ac-task-stage"><video data-ac-clip data-said="“北京今天天气怎么样？”" class="on" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-weather.jpg?v=1" data-clip-src="assets/ai-call/demo-weather.mp4?v=1" aria-label="问天气：“北京今天天气怎么样？”"></video><video data-ac-clip data-said="“帮我打开 BU design 文件夹。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-folder.jpg?v=1" data-clip-src="assets/ai-call/demo-folder.mp4?v=1" aria-label="开文件夹：“帮我打开 BU design 文件夹。”"></video><video data-ac-clip data-said="“打开 Gmail，看看 T3 Code 发来的邮件。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-mail.jpg?v=1" data-clip-src="assets/ai-call/demo-mail.mp4?v=1" aria-label="查邮件：“打开 Gmail，看看 T3 Code 发来的邮件。”"></video><video data-ac-clip data-said="“打开汽水音乐。”" class="" muted playsinline disablepictureinpicture preload="none" data-clip-poster="assets/ai-call/demo-music.jpg?v=1" data-clip-src="assets/ai-call/demo-music.mp4?v=1" aria-label="放音乐：“打开汽水音乐。”"></video></div><figcaption class="ac-said">“北京今天天气怎么样？”</figcaption></figure>
               </div>
             </article>
 
@@ -1558,9 +1583,9 @@
 
         <div class="sf-stage reveal">
           <figure class="ai-film" id="studio-flow-film">
-            <video controls playsinline preload="none" data-media-poster="assets/studio-flow/film-poster-v5.jpg" aria-label="Studio Flow Agent 最新版产品宣传片，53 秒，有声音" width="1920" height="1080"><source data-media-src="assets/studio-flow/promo-shotcraft-v5.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
+            <video controls playsinline preload="none" data-media-poster="assets/studio-flow/film-poster-v5.jpg" aria-label="Studio Flow Agent 最新版产品宣传片，53 秒，有声音" width="1920" height="1080"><source data-media-src="assets/studio-flow/promo-1080-v5.mp4" data-media-mobile-src="assets/studio-flow/promo-720-v5.mp4" type="video/mp4" />你的浏览器不支持视频播放。</video>
           </figure>
-          <p class="ai-film-caption"><span>产品宣传片 · v5 · 53 秒 · 1080p · 有声音</span><span>片内已区分 SONIC 功能演绎与 Figma 插件实录</span></p>
+          <p class="ai-film-caption"><span>产品宣传片 · v5 · 53 秒 · 有声音 · <a href="assets/studio-flow/promo-shotcraft-v5.mp4" target="_blank" rel="noopener">1080p 原片 ↗</a></span><span>片内已区分 SONIC 功能演绎与 Figma 插件实录</span></p>
         </div>
 
         <div class="case-layout agent-island-layout">
@@ -1596,19 +1621,19 @@
                     <div class="sf-gallery-3">
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-home-glass.png" data-lightbox-src="assets/studio-flow/work-home-glass.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向一：不依赖组件库的创意发散，叠层毛玻璃卡片与引导对话入口" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-media-src="assets/studio-flow/work-home-glass-preview.webp" data-lightbox-src="assets/studio-flow/work-home-glass.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向一：不依赖组件库的创意发散，叠层毛玻璃卡片与引导对话入口" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>方向一 · 毛玻璃叠卡</b><span>创意发散 · 多模态叠卡与场景引导</span></figcaption>
                       </figure>
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-home-mesh.png" data-lightbox-src="assets/studio-flow/work-home-mesh.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向二：不依赖组件库的创意发散，四宫格弥散点阵仪表盘卡片" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-media-src="assets/studio-flow/work-home-mesh-preview.webp" data-lightbox-src="assets/studio-flow/work-home-mesh.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向二：不依赖组件库的创意发散，四宫格弥散点阵仪表盘卡片" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>方向二 · 弥散仪表盘</b><span>创意发散 · 四宫格主动信息卡与点阵数字</span></figcaption>
                       </figure>
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-home-spatial.png" data-lightbox-src="assets/studio-flow/work-home-spatial.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向三：不依赖组件库的创意发散，实景大卡与连续对话记忆列表" width="724" height="1764" loading="lazy" decoding="async" />
+                          <img data-media-src="assets/studio-flow/work-home-spatial-preview.webp" data-lightbox-src="assets/studio-flow/work-home-spatial.png" data-lightbox-group="studio-flow" alt="天禧AI 首页方向三：不依赖组件库的创意发散，实景大卡与连续对话记忆列表" width="724" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>方向三 · 景深空间卡</b><span>创意发散 · 实景主卡与「接着聊聊」记忆区</span></figcaption>
                       </figure>
@@ -1626,13 +1651,13 @@
                     <div class="sf-gallery-2">
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-retouch-grid.png?v=2" data-lightbox-src="assets/studio-flow/work-retouch-grid.png?v=2" data-lightbox-group="studio-flow" alt="AI 修图灵感页方案一（根据组件库生成）：双列瀑布流浏览多款胶片与水彩模板" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-media-src="assets/studio-flow/work-retouch-grid-preview.webp" data-lightbox-src="assets/studio-flow/work-retouch-grid.png?v=2" data-lightbox-group="studio-flow" alt="AI 修图灵感页方案一（根据组件库生成）：双列瀑布流浏览多款胶片与水彩模板" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>方案一 · 双列瀑布流</b><span>组件库生成 · 高信息密度，方便一眼扫选模板</span></figcaption>
                       </figure>
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-retouch-carousel.png?v=2" data-lightbox-src="assets/studio-flow/work-retouch-carousel.png?v=2" data-lightbox-group="studio-flow" alt="AI 修图灵感页方案二（根据组件库生成）：居中大卡轮播与左右露边预览" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-media-src="assets/studio-flow/work-retouch-carousel-preview.webp" data-lightbox-src="assets/studio-flow/work-retouch-carousel.png?v=2" data-lightbox-group="studio-flow" alt="AI 修图灵感页方案二（根据组件库生成）：居中大卡轮播与左右露边预览" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>方案二 · 居中大卡轮播</b><span>组件库生成 · 放大质感与光影细节，适合沉浸挑选</span></figcaption>
                       </figure>
@@ -1650,19 +1675,19 @@
                     <div class="sf-gallery-3">
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-chat-walk.png" data-lightbox-src="assets/studio-flow/work-chat-walk.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：杭州茅家埠散步推荐与实景图文卡片" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-media-src="assets/studio-flow/work-chat-walk-preview.webp" data-lightbox-src="assets/studio-flow/work-chat-walk.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：杭州茅家埠散步推荐与实景图文卡片" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>场景一 · 实景图文推荐</b><span>杭州茅家埠散步 · 支持自然追问闭环</span></figcaption>
                       </figure>
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-chat-westlake.png" data-lightbox-src="assets/studio-flow/work-chat-westlake.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：西湖晨间漫步路线规划卡片，含断桥到西泠桥示意地图与时间节点" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-media-src="assets/studio-flow/work-chat-westlake-preview.webp" data-lightbox-src="assets/studio-flow/work-chat-westlake.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：西湖晨间漫步路线规划卡片，含断桥到西泠桥示意地图与时间节点" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>场景二 · 西湖出发路线</b><span>断桥 → 白堤 → 西泠桥 · 地图与时间节点</span></figcaption>
                       </figure>
                       <figure class="sf-phone-card">
                         <div class="sf-phone-frame">
-                          <img data-media-src="assets/studio-flow/work-chat-minutes.png" data-lightbox-src="assets/studio-flow/work-chat-minutes.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：产品周会纪要卡片，含会议决议与带负责人的待办事项" width="720" height="1764" loading="lazy" decoding="async" />
+                          <img data-media-src="assets/studio-flow/work-chat-minutes-preview.webp" data-lightbox-src="assets/studio-flow/work-chat-minutes.png" data-lightbox-group="studio-flow" alt="天禧AI 多轮对话页（根据组件库生成）：产品周会纪要卡片，含会议决议与带负责人的待办事项" width="720" height="1764" loading="lazy" decoding="async" />
                         </div>
                         <figcaption><b>场景三 · 会议纪要</b><span>产品周会决议 · 负责人与截止时间清单</span></figcaption>
                       </figure>
@@ -1677,7 +1702,7 @@
               <figure class="sf-figure reveal">
                 <div class="sf-harness-frame">
                   <iframe src="assets/studio-flow/harness.html?v=4" title="Studio Flow Agent Harness 一页纸交互架构图（含 PRD 与视觉热力 A/B 预筛）" loading="lazy"></iframe>
-                  <img class="sf-harness-poster" data-media-src="assets/studio-flow/harness-poster.png?v=4" data-lightbox-src="assets/studio-flow/harness-poster.png?v=4" data-lightbox-group="studio-flow" alt="Studio Flow Agent Harness 一页纸：五层流转、四道回流（含 PRD 策略与视觉热力 A/B 预筛）" width="1600" height="1000" loading="lazy" decoding="async" />
+                  <img class="sf-harness-poster" data-media-src="assets/studio-flow/harness-poster-preview.webp" data-lightbox-src="assets/studio-flow/harness-poster.png?v=4" data-lightbox-group="studio-flow" alt="Studio Flow Agent Harness 一页纸：五层流转、四道回流（含 PRD 策略与视觉热力 A/B 预筛）" width="1600" height="1000" loading="lazy" decoding="async" />
                 </div>
                 <figcaption>
                   <span>2026-12-21 最新交互架构图 · 悬停或点击 16 个节点，查看 PRD 策略、视觉热力 A/B 预筛与 4 道回流（移动端点击放大）</span>
@@ -1753,13 +1778,13 @@
                       <div class="sf-gallery-2 sf-ab-phones">
                         <figure class="sf-phone-card">
                           <div class="sf-phone-frame">
-                            <img data-media-src="assets/studio-flow/work-ab-heat-a.png" data-lightbox-src="assets/studio-flow/work-ab-heat-a.png" data-lightbox-group="studio-flow-ab" alt="方案 A 视觉注意力热力图：首焦集中在酒紫唱片袋封面，占比 29.8%" width="720" height="1764" loading="lazy" decoding="async" />
+                            <img data-media-src="assets/studio-flow/work-ab-heat-a-preview.webp" data-lightbox-src="assets/studio-flow/work-ab-heat-a.png" data-lightbox-group="studio-flow-ab" alt="方案 A 视觉注意力热力图：首焦集中在酒紫唱片袋封面，占比 29.8%" width="720" height="1764" loading="lazy" decoding="async" />
                           </div>
                           <figcaption><b>方案 A · 可编辑唱片袋 v17</b><span>92 分 · 热区 2.5% · 首焦封面 29.8%</span></figcaption>
                         </figure>
                         <figure class="sf-phone-card is-winner">
                           <div class="sf-phone-frame">
-                            <img data-media-src="assets/studio-flow/work-ab-heat-b.png" data-lightbox-src="assets/studio-flow/work-ab-heat-b.png" data-lightbox-group="studio-flow-ab" alt="方案 B 视觉注意力热力图：首焦集中在厦门天气卡片，占比 29.5%，推荐胜出" width="720" height="1764" loading="lazy" decoding="async" />
+                            <img data-media-src="assets/studio-flow/work-ab-heat-b-preview.webp" data-lightbox-src="assets/studio-flow/work-ab-heat-b.png" data-lightbox-group="studio-flow-ab" alt="方案 B 视觉注意力热力图：首焦集中在厦门天气卡片，占比 29.5%，推荐胜出" width="720" height="1764" loading="lazy" decoding="async" />
                           </div>
                           <figcaption><b>方案 B · 晨光视图四格 v8 <em>推荐</em></b><span>92 分 · 热区 2.8% · 首焦天气 29.5%</span></figcaption>
                         </figure>
@@ -1785,7 +1810,7 @@
                     </div>
                     <figure class="sf-report-wrap">
                       <div class="sf-figure-frame">
-                        <img data-media-src="assets/studio-flow/work-ab-report.jpg" data-lightbox-src="assets/studio-flow/work-ab-report.jpg" data-lightbox-group="studio-flow-ab" alt="StudioFlow 视觉热力评审报告导出海报：方案 A 可编辑唱片袋 vs 方案 B 晨光视图四格，推荐方案 B 及 5 条 P1 优化建议" width="1062" height="2000" loading="lazy" decoding="async" />
+                        <img data-media-src="assets/studio-flow/work-ab-report-preview.webp" data-lightbox-src="assets/studio-flow/work-ab-report.jpg" data-lightbox-group="studio-flow-ab" alt="StudioFlow 视觉热力评审报告导出海报：方案 A 可编辑唱片袋 vs 方案 B 晨光视图四格，推荐方案 B 及 5 条 P1 优化建议" width="1062" height="2000" loading="lazy" decoding="async" />
                       </div>
                       <figcaption>真实报告导出 · 包含双版热力图、亮点分析与 5 条 P1 优化建议（本报告仅作 A/B 预筛，不替代真实线上实验）</figcaption>
                     </figure>
@@ -1819,7 +1844,7 @@
 
         <div class="case-hero reveal">
           <p class="eyebrow accent-voice">TIANXI / AUI 2.0 VISUAL UPGRADE · 流光体 Lucent Entity</p>
-          <figure class="lu-key"><span class="lu-key-frame"><img src="assets/lucent/key-visual.webp" srcset="assets/lucent/key-visual-m.webp 1280w, assets/lucent/key-visual.webp 2560w" sizes="(max-width: 700px) 100vw, 1160px" alt="让智能被看见 Make intelligence visible" width="2560" height="1440" decoding="async" /><span class="lu-ring lu-ring-glow" aria-hidden="true"><i></i></span><span class="lu-ring lu-ring-wave" aria-hidden="true"><i></i></span><span class="lu-ring lu-ring-core" aria-hidden="true"><i></i></span><span class="lu-key-lead">从「AI 若水」，到</span><span class="lu-key-en">Make intelligence visible.</span></span></figure>
+          <figure class="lu-key"><span class="lu-key-frame"><img loading="lazy" src="assets/lucent/key-visual.webp" srcset="assets/lucent/key-visual-m.webp 1280w, assets/lucent/key-visual.webp 2560w" sizes="(max-width: 700px) 100vw, 1160px" alt="让智能被看见 Make intelligence visible" width="2560" height="1440" decoding="async" /><span class="lu-ring lu-ring-glow" aria-hidden="true"><i></i></span><span class="lu-ring lu-ring-wave" aria-hidden="true"><i></i></span><span class="lu-ring lu-ring-core" aria-hidden="true"><i></i></span><span class="lu-key-lead">从「AI 若水」，到</span><span class="lu-key-en">Make intelligence visible.</span></span></figure>
           <p class="case-dek">天禧 AUI 1.0 定下的基调是「AI 若水，大象无形」：没有形象，智能像水一样无处不在。到了天禧 2.0，它已经能感知、规划、跨应用执行，用户却看不出它在听、在想还是在做。流光体是 AUI 2.0 的视觉升级：保留水，加上光，从品牌光球里抽出一圈流动的光，让智能被看见。</p>
           <div class="case-evidence" aria-label="流光体项目概览">
             <div class="case-evidence-grid">
@@ -1880,6 +1905,23 @@
   <script>
     (() => {
       const root = document.documentElement;
+      // If the main script never arrives, keep the static route and native media usable.
+      const main = document.querySelector('script[src^="study.js"]');
+      const fallbackMedia = view => {
+        const mobile = matchMedia('(max-width: 720px)').matches;
+        view.querySelectorAll('img[data-media-src]').forEach(img => {
+          img.loading = 'lazy';
+          img.src = (mobile && img.dataset.mediaMobileSrc) || img.dataset.mediaSrc;
+        });
+        view.querySelectorAll('video source[data-media-src]').forEach(source => {
+          const video = source.parentElement;
+          video.controls = true;
+          video.poster = (mobile && video.dataset.mediaPosterMobile) || video.dataset.mediaPoster || '';
+          source.src = (mobile && source.dataset.mediaMobileSrc) || source.dataset.mediaSrc;
+          video.load();
+        });
+        view.querySelectorAll('[data-media-feedback]').forEach(panel => panel.hidden = true);
+      };
       const fallbackRoute = () => {
         if (root.classList.contains('app-ready')) return;
         const [requested, chapter] = location.hash.slice(1).split('/');
@@ -1888,6 +1930,7 @@
         root.dataset.initialView = view.dataset.view;
         views.forEach(item => item.classList.toggle('is-active', item === view));
         document.body.dataset.route = view.dataset.view;
+        if (main.dataset.failed) fallbackMedia(view);
         view.querySelectorAll('.chapter-panel').forEach(panel => panel.classList.add('is-current'));
         const anchor = ({ index: 'selected-works', career: 'career', contact: 'contact' })[requested]
           || (requested === 'home' ? ({ works: 'selected-works', career: 'career', contact: 'contact' })[chapter] : '');
@@ -1898,6 +1941,7 @@
         });
       };
       fallbackRoute();
+      main.addEventListener('error', fallbackRoute, { once: true });
       window.addEventListener('hashchange', fallbackRoute);
     })();
   </script>

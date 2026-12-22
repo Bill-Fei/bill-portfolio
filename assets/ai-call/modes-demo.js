@@ -194,12 +194,18 @@
     const sync = () => clips.forEach((v, i) => {
       const on = i === current;
       v.classList.toggle('on', on); buttons[i].setAttribute('aria-pressed', String(on));
-      if (on && visible && !document.hidden && !reduced) v.play().catch(() => {}); else v.pause();
+      if (!on || !visible || document.hidden || !root.closest('.view.is-active')) {
+        v.pause();
+        return;
+      }
+      if (!v.poster) v.poster = v.dataset.clipPoster;
+      if (reduced) return;
+      if (!v.hasAttribute('src')) v.src = v.dataset.clipSrc;
+      v.play().catch(() => {});
     });
     const go = i => { current = i; clips[i].currentTime = 0; said.textContent = clips[i].dataset.said; sync(); };
     buttons.forEach((b, i) => b.addEventListener('click', () => go(i)));
     clips.forEach((v, i) => v.addEventListener('ended', () => { if (i === current) go((i + 1) % clips.length); }));
-    new IntersectionObserver(([e]) => { if (e.isIntersecting) clips.forEach(v => { if (v.preload === 'none') v.preload = 'auto'; }); }, { rootMargin: '600px 0px' }).observe(root);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: .35 }).observe(root);
     document.addEventListener('visibilitychange', sync);
   });

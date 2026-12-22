@@ -33,11 +33,6 @@
         const match = panel.getAttribute('data-sf-panel') === key;
         if (match) {
           panel.hidden = false;
-          panel.querySelectorAll('img[data-media-src]').forEach((img) => {
-            img.loading = 'eager';
-            img.src = img.dataset.mediaSrc;
-            delete img.dataset.mediaSrc;
-          });
           panel.classList.add('is-entering');
           enterTimer = window.setTimeout(() => panel.classList.remove('is-entering'), 24);
         } else {
@@ -128,12 +123,6 @@
       badge: '✓ 0 重叠'
     }
   ];
-
-  // Preload lightweight thumbnails so result reveal never stalls on network
-  SCENES.forEach((s) => {
-    const pre = new Image();
-    pre.src = s.img;
-  });
 
   const modeEl = stage.querySelector('[data-sfd-mode]');
   const promptEl = stage.querySelector('[data-sfd-prompt]');
